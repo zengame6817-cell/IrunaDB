@@ -60,3 +60,60 @@ test('single-event official content is retained and survives merging',()=>{
  const e=P.archive({heading:'取得経験値50%アップキャンペーン(10月17日 15:00)',html:body,body},'2026-10-17',source.url).events[0];assert(e.description.includes('50%'));assert(!e.description.includes('別の予定'));
  assert.equal(P.mergeEvents([event({title:e.title,startTime:e.startTime,endDate:e.endDate,endTime:e.endTime}),e])[0].description,e.description);
 });
+
+const decemberNotice='クリスマスイベントと学園イベントを開催! (11月27日 17:00)';
+const christmas='クリスマスイベント「クリスマスの乱入者」';
+const school='学園クリスマスイベント「アンリアルホワイトナイツ」';
+const decemberPeriod=(label,start)=>[
+ label,`開始:2026年12月1日(火) ${start}〜`,'終了:2027年1月6日(水)13:59まで'
+];
+const decemberBody=[
+ `▼${christmas}を開催!`,...decemberPeriod('■開催期間','0:00'),
+ '※無料アイテムは12月1日(火)12:00からお受け取りできます。',
+ '■他にも冒険に役立つイベントを開催!', '・「サンタ帽」「トナカイ帽」を無料配布!',
+ ...decemberPeriod('■配布期間','12:00'),
+ `▼${school}を開催!`,...decemberPeriod('■開催期間','0:00'),
+ '▼学園イベント限定アイテムプレゼント!',...decemberPeriod('■無料配布期間','12:00'),
+ '▼学園イベント限定の露店アイテム登場!',...decemberPeriod('■販売期間','12:00')
+].join('\n');
+test('individual notices assign Christmas event, school event and free grants their own periods',()=>{
+ const result=P.archive({heading:decemberNotice,html:decemberBody,body:decemberBody},'2026-11-27',source.url);
+ assert.deepEqual(result.events.map(e=>[e.title,e.startDate,e.startTime,e.endDate,e.endTime]),[
+  [christmas,'2026-12-01','00:00','2027-01-06','13:59'],
+  ['サンタ帽・トナカイ帽無料アイテム配布','2026-12-01','12:00','2027-01-06','13:59'],
+  [school,'2026-12-01','00:00','2027-01-06','13:59'],
+  ['学園イベント限定アイテムプレゼント','2026-12-01','12:00','2027-01-06','13:59']
+ ]);
+ const month=P.monthly({title:'2026年12月アップデート＆イベント情報',url:'http://irunablog.iruna.jp/?p=1',
+  publishedAt:'2026-11-27',html:'<p class="subtitle">12月1日(火)0:00〜</p><ul><li>クリスマスイベント（12月1日～1月6日）</li><li>学園イベント（12月1日～1月6日）</li></ul>'});
+ const merged=P.mergeEvents([...month.events,...result.events]);
+ assert.equal(merged.length,4);
+ assert.equal(merged.find(e=>e.title===christmas).sources.length,2);
+ assert.equal(P.dates('12月1日(火)\n12:00から無料配布',2026,12)[0].time,null);
+ const separated='▼経験値アップキャンペーン\n開始:12月1日0:00〜\n■別の期間\n終了:12月4日23:59';
+ assert.equal(P.archive({heading:decemberNotice,html:separated,body:separated},'2026-11-27',source.url).events[0].endDate,null);
+});
+test('avatar recycling is parsed from the monthly schedule and timed individual notices',()=>{
+ const title='アバターリサイクル取得経験値+100%アップキャンペーン';
+ const label='12月11日(金)0:00〜12月14日(月)23:59まで';
+ const month=P.monthly({title:'2026年12月アップデート＆イベント情報',url:'http://irunablog.iruna.jp/?p=1',
+  publishedAt:'2026-11-27',html:`<p class="subtitle">${label}</p><ul><li>${title}</li><li>限定アバターガチャ販売キャンペーン</li></ul>`});
+ const notice=P.archive({heading:`${title}開催! ${label}(12月10日 15:00)`,html:'',body:''},'2026-12-10',source.url);
+ for(const events of [month.events,notice.events,P.mergeEvents([...month.events,...notice.events])]){
+  assert.deepEqual(events.map(e=>[e.title,e.startDate,e.startTime,e.endDate,e.endTime]),[[title,'2026-12-11','00:00','2026-12-14','23:59']]);
+ }
+});
+
+test('monthly shop summary is replaced only when all three official grant periods are available',()=>{
+ const {resolveFreeGrants}=require('../tools/update-calendar.cjs');
+ const summary=event({title:'イベント限定アイテム全員プレゼント（ショップ無料配布）',
+  startDate:'2026-12-01',startTime:'12:00',endDate:null,endTime:null,sources:[{...source,kind:'monthly'}]});
+ const grants=P.archive({heading:decemberNotice,html:decemberBody,body:decemberBody},'2026-11-27',source.url)
+  .events.filter(e=>e.startTime==='12:00');
+ const body=['▼「ステフリの書」などをプレゼント!','-「アニバーサリーセット」','■配布期間',
+  '開始:2026年12月1日(火)12:00〜','終了:2027年1月20日(水)13:59まで'].join('\n');
+ const anniversary=P.archive({heading:'アニバーサリーイベントを開催!',html:body,body},'2026-11-27',source.url).events[0];
+ assert.equal(anniversary.title,'アニバーサリーセット無料アイテム配布');
+ assert.deepEqual(resolveFreeGrants([summary,...grants]),[summary,...grants]);
+ assert.deepEqual(resolveFreeGrants([summary,...grants,anniversary]),[...grants,anniversary]);
+});
