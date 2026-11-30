@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "timezone": "Asia/Tokyo",
-  "updatedAt": "2026-11-29T23:17:26.158Z",
+  "updatedAt": "2026-11-30T01:34:16.224Z",
   "coverageStart": "2025-11-30",
   "coverageEnd": "2026-11-30",
   "monthlyCoverage": [
@@ -28983,7 +28983,7 @@
     "notices": 2015,
     "oldestNotice": "2025-11-29",
     "mode": "full",
-    "lastFullScan": "2026-11-29T23:17:26.158Z",
+    "lastFullScan": "2026-11-30T01:34:16.224Z",
     "lastFullScanDetails": {
       "pages": 403,
       "notices": 2015,
