@@ -2506,19 +2506,16 @@ window.IRUNA_EVENT_LOOT = [
     "name": "▲ウヒサディ",
     "evidence": "official-xm2024"
   },
-  {
-    "id": "loot-xm-2025-スリジ-1",
-    "family": "クリスマス",
-    "guideIds": [
-      "xm-2025"
-    ],
-    "method": "ドロップ",
-    "place": "クリスマスイベント会場から進入",
-    "target": "イベントボス（名前確認中）",
-    "condition": "イベントのボス戦で入手",
-    "name": "スリジマチェテ",
-    "evidence": "official-xm2025"
-  },
+  {"id":"loot-xm-2025-スリジ-1","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"スリジLv.420","condition":"対象のモンスターを討伐","name":"スリジマチェテ","evidence":"official-xm2025","slots":[4],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-suriji-shard","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"スリジLv.420","condition":"対象のモンスターを討伐","name":"雷嵐の欠片","evidence":"xm2025-encounters","slots":[1,2],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-suriji-crysta","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"スリジLv.420","condition":"対象のモンスターを討伐","name":"◇スリジ","evidence":"xm2025-encounters","slots":[3],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-frozen-shard","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"フローズLv.420","condition":"対象のモンスターを討伐","name":"氷嵐の欠片","evidence":"xm2025-encounters","slots":[1,2],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-frozen-alcryst","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"フローズLv.420","condition":"対象のモンスターを討伐","name":"▲フローズ","evidence":"xm2025-encounters","slots":[3],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-frozen-charm","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の丘ヨーク","target":"フローズLv.420","condition":"対象のモンスターを討伐","name":"霜毛のお守り","evidence":"xm2025-encounters","slots":[4],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-fukinodou","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の洞窟ヴォーダン","target":"フキノドウLv.400","condition":"対象のモンスターを討伐","name":"フキノトウ","evidence":"xm2025-encounters","slots":[1],"slotEvidence":"xm2025-encounters","emptySlots":[2,3,4]},
+  {"id":"xm2025-bunny","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の洞窟ヴォーダン","target":"クリスバーニィLv.400","condition":"対象のモンスターを討伐","name":"冬ニンジン","evidence":"xm2025-encounters","slots":[1],"slotEvidence":"xm2025-encounters","emptySlots":[2,3,4]},
+  {"id":"xm2025-rifdra-sprout","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の洞窟ヴォーダン","target":"リフドラLv.400","condition":"対象のモンスターを討伐","name":"フキノトウ","evidence":"xm2025-encounters","slots":[1],"slotEvidence":"xm2025-encounters"},
+  {"id":"xm2025-rifdra-carrot","family":"クリスマス","guideIds":["xm-2025"],"method":"ドロップ","place":"嵐の洞窟ヴォーダン","target":"リフドラLv.400","condition":"対象のモンスターを討伐","name":"冬ニンジン","evidence":"xm2025-encounters","slots":[2],"slotEvidence":"xm2025-encounters","emptySlots":[3,4]},
   {
     "id": "loot-xm-2012-cake-hat",
     "family": "クリスマス",

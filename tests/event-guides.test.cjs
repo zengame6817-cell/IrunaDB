@@ -34,7 +34,7 @@ test('new view, deep link and offline shell are wired and controller parses',()=
 });
 
 test('loot links every item to a guide and preserves actual acquisition methods and requirements',()=>{
- const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,431);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
+ const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,440);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
  const sources=JSON.parse(fs.readFileSync('docs/event-loot-evidence-v3.0.98.json','utf8')).sources;
  for(const x of loot)assert(Object.hasOwn(sources,x.evidence),x.evidence);
  for(const x of loot){assert(D.families.includes(x.family));assert(x.name&&x.place&&x.target&&x.condition&&x.evidence);assert(['ドロップ','交換','抽選','クエスト報酬'].includes(x.method));assert(x.guideIds.every(id=>D.guides.some(g=>g.id===id&&g.family===x.family)));}
@@ -105,4 +105,16 @@ test('numbered drop claims have evidence and never overlap in the same encounter
  }
  assert(checked>=70);
  assert.equal(new Set(loot.filter(row=>row.method==='ドロップ').map(row=>row.family)).size,10);
+});
+
+test('Christmas rerun guide preserves collection and encounter details with no source URLs',()=>{
+ const guide=D.guides.find(g=>g.id==='xm-2025');
+ assert.equal(guide.year,2025);
+ assert.deepEqual(Array.from(guide.items,x=>[x.name,x.qty]),[['フキノトウ',10],['冬ニンジン',10]]);
+ const groups=M.dropGroups(ctx.window.IRUNA_EVENT_LOOT,guide.id);
+ assert.equal(groups.length,5);
+ const slots=(target)=>Array.from(M.dropSlots(groups.find(g=>g.target===target).drops).slots,x=>x.name);
+ assert.deepEqual(slots('スリジLv.420'),['雷嵐の欠片','雷嵐の欠片','◇スリジ','スリジマチェテ']);
+ assert.deepEqual(slots('フローズLv.420'),['氷嵐の欠片','氷嵐の欠片','▲フローズ','霜毛のお守り']);
+ for (const path of ['data/event-guides.js','data/event-loot.js']) assert.doesNotMatch(fs.readFileSync(path,'utf8'),/https?:/i);
 });

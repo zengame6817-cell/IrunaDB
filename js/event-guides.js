@@ -40,6 +40,9 @@
     const open = new Set([...el('eventGuideList').querySelectorAll('details[open]')].map(x=>x.dataset.guide));
     const expanded = new Set([...el('eventGuideList').querySelectorAll('.event-monster[open]')]
       .map(node=>node.closest('[data-guide]').dataset.guide + ':' + node.querySelector('summary').textContent + ':' + node.querySelector('p').textContent));
+    const seasonNotice = el('eventSeasonNotice');
+    seasonNotice.hidden = state.family !== 'クリスマス';
+    seasonNotice.textContent = '2026年の復刻は12月1日 0:00〜2027年1月6日 13:59。12月16日追加予定の新クリスマスイベントは攻略未掲載です。';
     const available = model.years(familyRows());
     if (state.year && state.year!==previousYears && !available.includes(Number(state.year))) state.year='';
     el('eventGuideYear').innerHTML='<option value="">すべての年</option><option value="past">2025年まで</option>'+
@@ -88,8 +91,17 @@
     el('view-events').addEventListener('click',e=>{
       const button=e.target.closest('[data-event-item]');
       if(!button)return;
-      const result=window.IrunaReferences?.openNamedItem(button.dataset.eventItem);
-      el('eventItemStatus').textContent=result===true?'':result===false?'このアイテムの詳細はDBに未登録です。':'DBを読み込み中です。少し待ってからお試しください。';
+      const name=button.dataset.eventItem;
+      const result=window.IrunaReferences?.openNamedItem(name);
+      el('eventItemStatus').textContent='';
+      if (result === true) return;
+      const guideId=button.closest('[data-guide]')?.dataset.guide;
+      const sources=loot.filter(row=>row.name===name&&(state.family==='すべて'||row.family===state.family)&&(!guideId||row.guideIds.includes(guideId)));
+      el('eventItemDetailName').textContent=name;
+      el('eventItemDetailSources').innerHTML=sources.map(row=>
+        `<article class="event-loot-card"><p>${esc(row.method)} · ${esc(row.place)}</p><p>${esc(row.target)} · ${esc(row.condition)}</p></article>`
+      ).join('');
+      el('eventItemDetail').showModal();
     });
     el('view-calendar').addEventListener('click',e=>{
       const link=e.target.closest('[data-event-guide-family]');

@@ -1,7 +1,7 @@
 "use strict";
 window.IRUNA_EVENT_GUIDES = {
-  "version": "3.0.99",
-  "checkedAt": "2026-11-20",
+  "version": "3.0.105",
+  "checkedAt": "2026-12-01",
   "families": [
     "ハロウィン",
     "バレンタイン",
@@ -27,8 +27,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "マニで受注し、正面の陣から10層へ。ボス討伐後にマニへ報告。",
         "続けてマニの「許せないね」を選び、もう一度10層を攻略して報告。30層まで登る必要はない。"
-      ],
-      "source": "https://irnsnk.com/halloween-event/"
+      ]
     },
     {
       "id": "hw-2014",
@@ -54,8 +53,7 @@ window.IRUNA_EVENT_GUIDES = {
         "マニの会話からドラキュラ城へ。棺桶を操作して道を開く。",
         "エンファー戦後にオクトクルへ素材を渡し、10階のターナを倒す。マニに戻って報告。"
       ],
-      "note": "棺桶の操作を間違えると下の階へ戻される区間がある。 続いて始まる「リユニオンブラザー」も後続へ進むために完了が必要。",
-      "source": "https://irnsnk.com/halloween-event/"
+      "note": "棺桶の操作を間違えると下の階へ戻される区間がある。 続いて始まる「リユニオンブラザー」も後続へ進むために完了が必要。"
     },
     {
       "id": "hw-2015",
@@ -86,8 +84,7 @@ window.IRUNA_EVENT_GUIDES = {
         "研究所のプラルディ戦後、要求された3色のお菓子を渡す。",
         "マッドラボのタンクのスイッチを操作し、中央タワーから下のボスへ。討伐後マニへ報告。"
       ],
-      "note": "研究所の蝋燭を灯すと中央の門が開き、移動を短縮できる。",
-      "source": "https://irnsnk.com/halloween-event/"
+      "note": "研究所の蝋燭を灯すと中央の門が開き、移動を短縮できる。"
     },
     {
       "id": "hw-2016",
@@ -101,8 +98,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "マニから廃病院へ進みデイビットと会話。ドラキュラ城のターナ、研究所のボスを巡る。",
         "廃病院へ戻りレーゼを倒す。診断室の薬棚を調べて大手術室のオクトクルへ。"
-      ],
-      "source": "https://irnsnk.com/halloween-event/"
+      ]
     },
     {
       "id": "hw-2018",
@@ -116,8 +112,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "マニで受注して5層のパンプキン兄弟とソロ戦。",
         "マニへ戻って会話し、カボドラLv.350を討伐。"
-      ],
-      "source": "https://irnsnk.com/halloween-event/"
+      ]
     },
     {
       "id": "hw-2020",
@@ -153,8 +148,7 @@ window.IRUNA_EVENT_GUIDES = {
         "素材を揃え、町人との会話をエリア1 → 3 → 2の順で進める（合計5回）。素材は会話で回収される。",
         "スクエア（エリア4）のリアンLv.380を倒す。"
       ],
-      "note": "エリア2では会話が3回発生する。",
-      "source": "https://irnsnk.com/halloween-event/"
+      "note": "エリア2では会話が3回発生する。"
     },
     {
       "id": "hw-2021",
@@ -168,8 +162,7 @@ window.IRUNA_EVENT_GUIDES = {
         "メレンゲと話し、使い魔からスタスィス霧森へ移動。魂との会話で先に進む。",
         "エリア1で2体、3で1体と会話。1へ戻り、1・2・3で各1体と話してエリア4のグラニータLv.380を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/"
+      "items": []
     },
     {
       "id": "hw-2022",
@@ -190,8 +183,7 @@ window.IRUNA_EVENT_GUIDES = {
           "qty": 5,
           "obtain": "ハロトゥーンタウンのプラキティから入手。"
         }
-      ],
-      "source": "https://irnsnk.com/"
+      ]
     },
     {
       "id": "hw-2023",
@@ -205,8 +197,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "メレンゲからロココ雑貨屋のラティーへ。オクトクルLv.400と戦う。",
         "メレンゲへ戻り、ロココ中央のイベントを進めてマオリーLv.410を倒す。"
-      ],
-      "source": "https://irnsnk.com/halloween-event/"
+      ]
     },
     {
       "id": "hw-2024",
@@ -221,7 +212,6 @@ window.IRUNA_EVENT_GUIDES = {
         "会場のストーリーを進め、イベントボスに挑戦する。"
       ],
       "items": [],
-      "source": "https://android.iruna.jp/info?no=27463",
       "note": "道中の手順は照合中です。"
     },
     {
@@ -242,7 +232,6 @@ window.IRUNA_EVENT_GUIDES = {
           "archived": true
         }
       ],
-      "source": "https://android.iruna.jp/info?no=25359",
       "note": "素材の必要数と道中の詳しい手順は照合中です。"
     },
     {
@@ -288,8 +277,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "ミキャルからラウエル側のイベントへ進み、魔女狩りの森のリタに素材を渡す。",
         "リタで後続を受注し、会場のラウエルからドウイン側へ。ボールLv.180、最上階のアリックLv.220を討伐。"
-      ],
-      "source": "https://irnsnk.com/valentineevent/"
+      ]
     },
     {
       "id": "val-2018",
@@ -304,8 +292,7 @@ window.IRUNA_EVENT_GUIDES = {
         "パリパリチョコ5個、サクサククッキー10個、しっとりケーキ20個、スイートいちご10個を集めて戻る。",
         "メルモンドの問いにはチョコ・クッキー・ショートケーキと答え、再度会話してリドルハッターLv.50を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/"
+      "items": []
     },
     {
       "id": "val-2019",
@@ -319,8 +306,7 @@ window.IRUNA_EVENT_GUIDES = {
         "リタで受注して兎からイベント先へ進み、会話と討伐を行う。",
         "各エリアの落とし物を回収しながら進み、ビビアナLv.50を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/"
+      "items": []
     },
     {
       "id": "val-2023",
@@ -345,8 +331,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "魔女狩りの森で開始イベントを進め、要求素材を揃えて報告。",
         "アウーラLv.400（風属性）を倒す。"
-      ],
-      "source": "https://irnsnk.com/valentineevent/"
+      ]
     },
     {
       "id": "val-2024",
@@ -372,8 +357,7 @@ window.IRUNA_EVENT_GUIDES = {
         "クノンで受注し、リタ側の会話を進めて素材をクノンへ渡す。",
         "兎からヘイゼル方面へ進み、トルタックと会話してボスへ。ビッグスナッグマLv.410を倒す。"
       ],
-      "note": "満HPで被弾するとスタンするため、HPを減らす道具などで対策。",
-      "source": "https://irnsnk.com/valentineevent/"
+      "note": "満HPで被弾するとスタンするため、HPを減らす道具などで対策。"
     },
     {
       "id": "val-2025",
@@ -387,8 +371,7 @@ window.IRUNA_EVENT_GUIDES = {
         "リタとの会話で開始。真紅のミラーメイズを進み、カスレフティスの戦闘へ。",
         "戦闘では緑の円の外・紫の円の内へ移動。◇真紅の虚像を狙う場合は、本体を倒す前に虚像も討伐する。"
       ],
-      "items": [],
-      "source": "https://ameblo.jp/irunaken217/entry-12886163622.html"
+      "items": []
     },
     {
       "id": "val-2026",
@@ -433,8 +416,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "ラウエルのクエストから受注し、3種類の素材を各1個用意して報告。",
         "会話のあとアリックLv.200を倒す。"
-      ],
-      "source": "https://irnsnk.com/whitedayevent/"
+      ]
     },
     {
       "id": "wd-2021",
@@ -449,8 +431,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ラウエルの背中からボスマップへ向かう。",
         "アンジュLv.380を倒す。属性は無から光へ変化。"
       ],
-      "note": "記事ではバレンタイン期間中から進行できると案内。",
-      "source": "https://irnsnk.com/whitedayevent/"
+      "note": "記事ではバレンタイン期間中から進行できると案内。"
     },
     {
       "id": "wd-2023",
@@ -465,8 +446,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ラウエルとの会話でラビランス地区へ。弱体タランテLv.350を倒す。",
         "ガイスト村で弱体スペクターLv.350、ミスルナ山で弱体オブリガウスLv.350と戦う。",
         "会場へ戻りラウエルLv.350（無属性）を倒す。"
-      ],
-      "source": "https://irnsnk.com/whitedayevent/"
+      ]
     },
     {
       "id": "wd-2026",
@@ -511,8 +491,7 @@ window.IRUNA_EVENT_GUIDES = {
         "青年に手伝いを申し出て、次の広場で生命の卵を9個拾う。",
         "最後に橋の下の瓦礫で卵を置く選択肢を選び、10個目を回収。ヴァルセネの「クエスト」から報告。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/easterevent/"
+      "items": []
     },
     {
       "id": "ea-2015-thief",
@@ -526,8 +505,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ヴァルセネのクエストから受注し、門番の道へ進む。",
         "会話イベント後、チェローゼLv.150を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/easterevent/"
+      "items": []
     },
     {
       "id": "ea-2015-destination",
@@ -541,8 +519,7 @@ window.IRUNA_EVENT_GUIDES = {
         "チェローゼのクエストから受注し、冥き森の最奥へ向かう。",
         "ローデルLv.150を倒す。以後はメドナLv.295／400と戦える。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/easterevent/"
+      "items": []
     },
     {
       "id": "sw-2019",
@@ -556,8 +533,7 @@ window.IRUNA_EVENT_GUIDES = {
         "スイシンからチクスイの森へ移動し、ツバメLv.150を倒す。",
         "ツバメから弥終ノ浮島へ移動し、ハルノLv.200を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/master-swordsman-event/"
+      "items": []
     },
     {
       "id": "sw-2020",
@@ -587,8 +563,7 @@ window.IRUNA_EVENT_GUIDES = {
           "qty": 10,
           "obtain": "入手場所は確認中。"
         }
-      ],
-      "source": "https://irnsnk.com/master-swordsman-event/"
+      ]
     },
     {
       "id": "sw-2021",
@@ -602,8 +577,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ハルノとの会話後、スズメのいる場所からボスへ進む。",
         "ストーリー戦のフツヌシLv.250（地属性）を倒す。再戦はLv.320。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/master-swordsman-event/"
+      "items": []
     },
     {
       "id": "xm-2010",
@@ -617,8 +591,7 @@ window.IRUNA_EVENT_GUIDES = {
         "サンタさんから「消えたサンタ袋」を受注。",
         "クエストのピトンLv.100を倒して完了。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2013",
@@ -632,8 +605,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ロココ中央の「？？？」で黒サンタを倒す。",
         "首都ソフィア・首都サテリカ・首都エルバン・スパーガス港・ドラフブルグの黒サンタも倒す。サンタさんへ戻って報告。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2014",
@@ -647,8 +619,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ティリアから受注し、ピトンからクリスマスの森へ。",
         "北側を進み、黒サンタLv.250を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "dg-story",
@@ -664,8 +635,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ビゼン森林地区へ戻って会話を進め、エリルダン砂漠から地下研究所へ。各階の入力は16 → 5 → 9。",
         "ユルLv.220を倒す。クリア後はデルマにも話しかける。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/distraction-gene/"
+      "items": []
     },
     {
       "id": "school-goodbye",
@@ -686,8 +656,7 @@ window.IRUNA_EVENT_GUIDES = {
           "qty": 20,
           "obtain": "イルーナ学園1階のヤジコベエ・モナリザの悪夢・炎の参考書。"
         }
-      ],
-      "source": "https://irnsnk.com/gubbai/"
+      ]
     },
     {
       "id": "ann-arena",
@@ -701,8 +670,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ヴェニアからチームと難易度を選び、自分に合うボスへ挑戦する。",
         "最上級記念コインなどを集め、会場のコロンでサヴィンシリーズなどの景品を交換。コインの種類と必要数を確認してから交換する。"
       ],
-      "items": [],
-      "source": "https://iphone.iruna.jp/info_app?no=10030"
+      "items": []
     },
     {
       "id": "ann-raid",
@@ -716,8 +684,7 @@ window.IRUNA_EVENT_GUIDES = {
         "エントラータからアニバーサリーのレイドへ参加。常設レイドとは入口・報酬が異なる。",
         "討伐でレイドチケットを集め、エントラータでレベル別の景品抽選を行う。必要な装備が含まれるチケットを選ぶ。"
       ],
-      "items": [],
-      "source": "https://5631ghost.seesaa.net/article/444715508.html"
+      "items": []
     },
     {
       "id": "mermaid-2026",
@@ -858,8 +825,7 @@ window.IRUNA_EVENT_GUIDES = {
         "森の東 (34,59)、南西 (99,180)、北西 (100,19) で鍵を回収する。",
         "サンタさんに話してからドーリィとルドルフを倒し、会場のサンタさんに報告する。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2014-spirit",
@@ -873,8 +839,7 @@ window.IRUNA_EVENT_GUIDES = {
         "クリスマスの森で黒サンタの奥の扉を通り、淡雪の祭壇へ進む。",
         "フィオナLv290を倒し、会場のサンタさんへ報告する。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2015-medicine",
@@ -889,8 +854,7 @@ window.IRUNA_EVENT_GUIDES = {
         "会場のサンタさんのクイズでは「楽しい」「魔除け」「司祭の服から」の順に答える。",
         "淡雪の祭壇に戻り、フィオナのクエスト会話で報告する。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2015-dragon",
@@ -904,8 +868,7 @@ window.IRUNA_EVENT_GUIDES = {
         "ノエルと再度話し、道中の雪結晶の青い光を消して進む。",
         "最奥でリューディアに話し、Lv150の戦闘をクリアする。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2016",
@@ -933,8 +896,7 @@ window.IRUNA_EVENT_GUIDES = {
           "name": "かき氷",
           "qty": 1
         }
-      ],
-      "source": "https://irnsnk.com/christmas-event/"
+      ]
     },
     {
       "id": "xm-2018",
@@ -948,8 +910,7 @@ window.IRUNA_EVENT_GUIDES = {
         "青いプルプル、純水、ペリドットを用意して会場へ入る。",
         "会話後は高台の頂上まで登り、サンタレディとブルーレインを倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2019",
@@ -979,8 +940,7 @@ window.IRUNA_EVENT_GUIDES = {
           "qty": 5,
           "obtain": "ふわわん（チョコレートルート）"
         }
-      ],
-      "source": "https://irnsnk.com/christmas-event/"
+      ]
     },
     {
       "id": "xm-2020",
@@ -1008,8 +968,7 @@ window.IRUNA_EVENT_GUIDES = {
           "name": "枯れ木の枝",
           "qty": 3
         }
-      ],
-      "source": "https://irnsnk.com/christmas-event/"
+      ]
     },
     {
       "id": "xm-2021",
@@ -1023,8 +982,7 @@ window.IRUNA_EVENT_GUIDES = {
         "工房でベルンに話し、一緒に移動する。",
         "各マップの敵を10体ずつ討伐し、最後にチッケンLv420を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2022",
@@ -1039,8 +997,7 @@ window.IRUNA_EVENT_GUIDES = {
         "エリア2に戻り指定の敵3体を倒す。続いてエリア1で指定の敵1体を倒す。",
         "再びエリア3へ進み、エトワールLv430を倒す。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2023",
@@ -1052,10 +1009,10 @@ window.IRUNA_EVENT_GUIDES = {
       "unlock": "フォージスの再戦／2024年ストーリーの参加条件の一つ",
       "steps": [
         "丘のサンタさんから受注し、会話後に指定の敵を討伐する。",
-        "ピトンに話して山脈の隠れ家へ進み、フォージスLv400を倒す。"
+        "ピトンに話して山脈の隠れ家へ進み、フォージスLv400を倒す。",
+        "再戦はバイルーン陣地からバイルーンの街、ミシェルヌ平野を経由して山脈の隠れ家へ。"
       ],
-      "items": [],
-      "source": "https://irnsnk.com/christmas-event/"
+      "items": []
     },
     {
       "id": "xm-2024",
@@ -1064,29 +1021,43 @@ window.IRUNA_EVENT_GUIDES = {
       "title": "クリスタルベルとイタズラ妖精",
       "entry": "ロココのGMナインツ → クリスマス会場",
       "requirement": "うたた色の精霊・サンタピトンのサンタデビュー！をクリア",
-      "unlock": "2025年ストーリーの参加条件",
+      "unlock": "ウヒサディとの再戦／2025年ストーリーの参加条件",
       "steps": [
-        "会場のサンタさんから受注する。",
-        "クエストの案内に沿って進み、ウヒサディに挑戦する。"
+        "ロココの街のGMナインツからクリスマス会場へ。サンタさんに話しかけて受注する。",
+        "会話が終わったら、会場のピトンから専用フィールドに移動する。",
+        "フィールドでウヒサディを3回探し、最奥で本体を倒す。戦闘中に分身したら、足元にエフェクトが出る個体を狙う。",
+        "討伐後の会話でクリア。再戦するときは会場のピトンから移動する。"
       ],
-      "items": [],
-      "source": "https://www.asobimo.com/ja/news/detail.html?p=29726"
+      "items": []
     },
     {
       "id": "xm-2025",
       "family": "クリスマス",
       "year": 2025,
       "title": "クリスマスの乱入者",
-      "entry": "ロココのGMナインツ → クリスマス会場",
+      "entry": "ロココの街のGMナインツ → クリスマス会場のサンタさん",
       "requirement": "クリスタルベルとイタズラ妖精をクリア",
-      "unlock": "限定ドロップがあるイベントボス戦",
+      "unlock": "嵐の丘ヨークでフローズLv.420・スリジLv.420との再戦",
       "steps": [
-        "会場のサンタさんから受注する。",
-        "クエストの案内に沿って進み、イベントボスに挑戦する。"
+        "2024年編をクリアしたキャラクターで、会場のサンタさんから「クリスマスの乱入者」を受注する。",
+        "会場のピトンから嵐の洞窟ヴォーダンへ向かい、フキノトウと冬ニンジンを各10個集める。リフドラは両方の素材を落とす。",
+        "素材が揃ったら会場へ戻り、サンタさんかスリジに話しかけて話を進める。",
+        "ピトンから次のフィールドに移動する。足場からの落下に注意しながら奥へ進み、嵐の丘ヨークでフローズLv.420を討伐する。",
+        "クリア後はフローズLv.420とスリジLv.420に再挑戦できる。"
       ],
-      "items": [],
-      "source": "https://android.iruna.jp/info?no=25727",
-      "note": "公式告知で確認できる参加条件とドロップを掲載しています。道中の手順とドロップ元の名前は照合中です。"
+      "items": [
+        {
+          "name": "フキノトウ",
+          "qty": 10,
+          "obtain": "嵐の洞窟ヴォーダンのモンスターからドロップ"
+        },
+        {
+          "name": "冬ニンジン",
+          "qty": 10,
+          "obtain": "嵐の洞窟ヴォーダンのモンスターからドロップ"
+        }
+      ],
+      "note": "フローズ戦では凍結中の追加ダメージに注意。"
     },
     {
       "id": "xm-2012",
@@ -1100,8 +1071,7 @@ window.IRUNA_EVENT_GUIDES = {
       "steps": [
         "引き受けたときに指定された相手を控え、各地で正しいプレゼントを選んで届ける。",
         "指定の配達を終えたら、会場のサンタさんへ報告する。"
-      ],
-      "source": "https://wikiwiki.jp/iruna-online/クリスマスクエスト(2012)"
+      ]
     }
   ]
 };
