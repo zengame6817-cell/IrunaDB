@@ -23,7 +23,7 @@
       if (!requirements || typeof requirements !== "object" || Array.isArray(requirements) || Object.entries(requirements).some(([f,n]) => !fields.includes(f) || !Number.isInteger(n) || n < 0)) throw new Error("他必要Lvが不正です");
     });
     data.materials.forEach(r => { ref(r,"レシピID","recipes"); ref(r,"素材アイテムID","items"); count(r["必要個数"]); });
-    data.results.forEach(r => { ref(r,"レシピID","recipes"); ref(r,"完成アイテムID","items"); count(r["完成個数"]); if (!["通常","大成功A","大成功B","強化"].includes(r["結果区分"])) throw new Error("完成品区分が不正です"); });
+    data.results.forEach(r => { ref(r,"レシピID","recipes"); ref(r,"完成アイテムID","items"); if (r["完成個数"] !== null) count(r["完成個数"]); if (!["通常","大成功A","大成功B","強化"].includes(r["結果区分"])) throw new Error("完成品区分が不正です"); });
     data.maps.forEach(r => { if (typeof r['マップ名'] !== 'string' || !r['マップ名'].trim()) throw new Error('マップ名が不正です'); });
     data.monsters.forEach(r => {
       if (typeof r['名前'] !== 'string' || !r['名前'].trim()) throw new Error('モンスター名が不正です');

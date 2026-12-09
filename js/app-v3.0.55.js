@@ -3576,6 +3576,11 @@ function collectTotalData() {
     });
     textOnly.push(...skillData.text);
     textOnly.push(...(window.IrunaNovemberCalculation?.uncalculatedNotes(selectedEntries)||[]));
+    for (const entry of selectedEntries) {
+      if (!String(entry.id).startsWith("DEC26ITEM")) continue;
+      const item = context.itemsById.get(entry.id);
+      if (item?.["特殊性能"]) textOnly.push(item["名前"] + "：" + item["特殊性能"]);
+    }
 
     // 表示名と単位が同じ能力は、元の能力IDが異なっても1行へ統合する。
     const mergedByDisplay = new Map();
@@ -4492,6 +4497,7 @@ function collectTotalData() {
     state.items = state.items.map(window.IrunaItemFilters.overlay);
     if(window.IrunaWikiData){state.items=state.items.map(window.IrunaWikiData.overlayItem);state.effects=window.IrunaWikiData.mergeEffects(state.effects);}
     if(window.IrunaNovemberCalculation)state.effects=window.IrunaNovemberCalculation.mergeEffects(state.effects);
+    state.effects = [...state.effects, ...(window.IRUNA_DECEMBER_PRODUCTION_EFFECTS || [])];
     mergeJobMaster();
     buildIndexes();
     window.IrunaItemFilters.setContext(context);

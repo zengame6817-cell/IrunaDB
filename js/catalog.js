@@ -77,7 +77,7 @@
       <div class="catalog-actions"><button type="button" class="button button-secondary" data-favorite="${esc(id)}" aria-pressed="${favorite}">${favorite?"★ お気に入り解除":"☆ お気に入り登録"}</button>
       ${favorite && $("craftOnlyFavorite").checked?`<button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="-1" ${index===0?"disabled":""}>↑ 上へ</button><button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="1" ${index===settings.favorites.length-1?"disabled":""}>↓ 下へ</button>`:""}</div>
       <h4>${r["生産種別"]==="強化"?"強化対象":"必要素材"}</h4><ul>${materialRows(id).map(m => `<li>${button("data-item",m["素材アイテムID"],name(m["素材アイテムID"]))} ×${m["必要個数"]} · ${button("data-drop-item",m["素材アイテムID"],"入手先")} · ${button("data-memo-add",name(m["素材アイテムID"]),"メモに追加")}</li>`).join("") || "<li>未確認</li>"}</ul>
-      <h4>完成品</h4><ul>${resultRows(id).map(m => `<li>${esc(m["結果区分"])}：${button("data-item",m["完成アイテムID"],name(m["完成アイテムID"]))} ×${m["完成個数"]}</li>`).join("") || "<li>未確認</li>"}</ul>
+      <h4>完成品</h4><ul>${resultRows(id).map(m => `<li>${esc(m["結果区分"])}：${button("data-item",m["完成アイテムID"],name(m["完成アイテムID"]))}${m["完成個数"] === null ? "（完成個数未確認）" : ` ×${m["完成個数"]}`}</li>`).join("") || "<li>未確認</li>"}</ul>
       ${[...new Map(outputItems(id).filter(i=>i["分類"]==="消費").map(i=>[i["アイテムID"],i])).values()].map(i=>`<p class="catalog-effect-summary">${esc(i["名前"])}：${esc(itemFilters.textFor(i)||"効能の記載なし")}</p>`).join("")}
       ${publicNote(r["備考"])?`<p class="catalog-note">${publicNote(r["備考"])}</p>`:""}
       </article>`;
