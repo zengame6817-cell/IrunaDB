@@ -1,0 +1,9 @@
+{
+  "status": {"jobId":"JOB014","lv":500,"str":500,"int":1,"vit":105,"agi":500,"dex":500,"crt":50,"rlb":100,"glb":100,"blb":0},
+  "equipment": {"weapon":"SW000367","body":"BD000273","additional":"AD000997","special":"SP000585"},
+  "crystals": {"weapon":["CR000404","CR000404"],"body":["CR000230","CR000230"],"additional":["CR000582","CR000582"],"special":["CR000429","CR000429"]},
+  "stars": {"weapon":"ST000045","body":"ST000255","additional":"ST000254","special":"ST000253","decoration":"ST000050"},
+  "alCrystas": ["AL000047","AL000214","AL000125","AL000216","AL000171"],
+  "buildRelics": ["RL000239","RL000255","RL000263","RL000189","RL000248","RL000260"],
+  "skills": ["SAMSK000001","SAMSK000002","SAMSK000003","SAMSK000004","SAMSK000005","SAMSK000006","SAMSK000007","SAMSK000008","SAMSK000009"]
+}

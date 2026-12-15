@@ -37,3 +37,18 @@ test('changed source facts fail closed; conflicting effect IDs and missing runti
  const c=load(),m=c.window.IrunaNovemberCalculation,e=m.mergeEffects([]);assert.equal(e.length,14);assert.throws(()=>m.mergeEffects([{...e[0],'値':99}]));assert(!m.isSupported({'アイテムID':'JP000037','名前':'別装備','分類':'武器'}));
  const html=read('index.html');assert.equal(html.split('./js/november-calculation.js').length-1,1);assert(html.indexOf('november-calculation.js')<html.indexOf('./js/wiki-data.js'));assert(read('service-worker.js').includes('./js/november-calculation.js'));
 });
+
+test('combined properties preserve units and correctly split per equipped source',()=>{
+ const c=runtime(),id=c.state.build.weapon;
+ const effects=c.context.effectsByItem.get(id);
+ for(const [能力ID,値,単位] of [['ATK/MATK',6,'%'],['ATK､MATK',6,'%'],['ATK',15,''],['ボス物理',3,'%'],['ボスに物理・魔法',2,'%'],['クリーンヒット威力',10,'%'],['クリーンヒット率',4,'%']]){
+  effects.push({能力ID,値,単位,アイテムID:id});
+ }
+ assert.equal(sum(c,'ATK','%'),31);
+ assert.equal(sum(c,'MATK','%'),26);
+ assert.equal(sum(c,'ATK',''),15);
+ assert.equal(sum(c,'ボスに物理','%'),5);
+ assert.equal(sum(c,'ボスに魔法','%'),2);
+ assert.equal(sum(c,'クリーンヒットダメージ','%'),10);
+ assert.equal(sum(c,'クリーンヒット率','%'),4);
+});

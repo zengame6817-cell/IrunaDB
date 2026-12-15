@@ -27,7 +27,7 @@ test('supplement is idempotent and preserves original skill effects and default 
  assert.equal(d.effects.find(e=>e['スキル効果ID']==='JPSE085005')['検証状態'],'検証記事の参考値');
 });
 test('build uses selected levels only and includes HP reference only when Grand Crusade is selected',()=>{
- const d=S.apply(load().IRUNA_SKILL_DATA),code=fs.readFileSync(path.join(root,'js/app-v3.0.55.js'),'utf8').match(/function collectSelectedSkillEffects\(\) \{[\s\S]*?\n  \}/)[0],skills=d.skills.filter(s=>s['職業ID']==='JOB003'),bySkill=new Map();for(const e of d.effects){const id=e['スキルID'];if(!bySkill.has(id))bySkill.set(id,[]);bySkill.get(id).push(e);}
+ const d=S.apply(load().IRUNA_SKILL_DATA),code=fs.readFileSync(path.join(root,'js/app-v3.0.55.js'),'utf8').match(/function collectSelectedSkillEffects\([^)]*\) \{[\s\S]*?\n  \}/)[0],skills=d.skills.filter(s=>s['職業ID']==='JOB003'),bySkill=new Map();for(const e of d.effects){const id=e['スキルID'];if(!bySkill.has(id))bySkill.set(id,[]);bySkill.get(id).push(e);}
  const c={context:{skillsByJob:new Map([['JOB003',skills]]),skillEffectsBySkill:bySkill},state:{status:{jobId:'JOB003'},selectedSkills:new Set()},skillEffectConditionsPass:()=>true,evaluateSkillFormula:()=>NaN};vm.runInNewContext(code,c);
  const sum=stat=>c.collectSelectedSkillEffects().rows.filter(r=>r.statId===stat&&r.unit==='%').reduce((n,r)=>n+r.value,0),baseHP=sum('MaxHP'),baseATK=sum('ATK');
  c.state.selectedSkills.add('PALSK000012');assert.equal(sum('MaxHP')-baseHP,12);assert.equal(sum('ATK')-baseATK,12);

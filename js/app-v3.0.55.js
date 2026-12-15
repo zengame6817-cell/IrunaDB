@@ -580,7 +580,9 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   }
 
   function initializeSkillData() {
-    const data = window.IRUNA_SKILL_DATA || { jobs:[], skills:[], effects:[], conditions:[] };
+    const master = window.IRUNA_SKILL_DATA || { jobs:[], skills:[], effects:[], conditions:[] };
+    const verified = window.IRUNA_BUILD_VERIFIED_EFFECTS;
+    const data = verified ? {...master, effects: [...master.effects, ...verified.skillEffects], conditions: [...master.conditions, ...verified.skillConditions]} : master;
     if (Array.isArray(data.jobs) && data.jobs.length) state.jobs = data.jobs.map(job => ({ ...job }));
     context.skillsByJob.clear(); context.petSkills = []; context.skillEffectsBySkill.clear(); context.skillConditionMap.clear();
     const buildReflectSkillIds = new Set(
@@ -778,7 +780,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   // Weapon subtypes satisfy their base weapon conditions, but not vice versa.
   // Keep the original subtype for display and exact subtype-specific checks.
   const BASE_WEAPON_TYPES = Object.freeze({
-    "特殊剣": "剣", "魔法剣": "剣",
+    "刀": "剣", "特殊剣": "剣", "魔法剣": "剣",
     "特殊弓": "弓", "魔法弓": "弓",
     "特殊爪": "爪", "魔法爪": "爪",
     "特殊投擲": "投擲", "魔法投擲": "投擲",
@@ -821,23 +823,31 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       }
       // 戦闘中だけ確定する条件は、ビルド画面では効果を加算せず説明のみとする。
       if (["敵ターゲット", "敵状態異常", "騎士の心", "暴撃力", "獣性"].includes(item)) return false;
-      return true;
+      return evaluateCondition(condition);
     });
   }
 
   function evaluateSkillFormula(formula, skill) {
     if(!formula) return NaN;
     const effective = calculateEffectiveStatus().status;
-    const vars={Lv:Number(effective.lv||1),STR:Number(effective.str||0),INT:Number(effective.int||0),VIT:Number(effective.vit||0),AGI:Number(effective.agi||0),DEX:Number(effective.dex||0),CRT:Number(effective.crt||0),SLv:Number(skill["最大Lv"]||1),MaxHP:0,現在HP:0,DEX_BEFORE:Number(effective.dex||0),武器精錬値:9,REFINEMENT:9,REFINE:9};
-    let expr=String(formula).replace(/FLOOR/g,'Math.floor').replace(/MIN/g,'Math.min').replace(/MAX/g,'Math.max');
-    Object.entries(vars).sort((x,y)=>y[0].length-x[0].length).forEach(([k,v])=>{expr=expr.replace(new RegExp(k,'g'),String(v))});
-    if(!/^[0-9+\-*/()., Mathminfloorax]+$/.test(expr)) return NaN;
-    try{return Number(Function(`"use strict";return (${expr})`)())}catch{return NaN}
+    const refinement = Number(state.build.equipmentSettings.weapon?.refinement || 0);
+    const selectedLevel = /Lv\s*(\d+)/i.exec(String(skill["選択肢名"] || ""));
+    const vars = {
+      Lv: Number(effective.lv || 1), STR: effective.str, INT: effective.int,
+      VIT: effective.vit, AGI: effective.agi, DEX: effective.dex, CRT: effective.crt,
+      SLv: Number(selectedLevel?.[1] || skill["最大Lv"] || 1),
+      DEX_BEFORE: state.status.dex, 武器精錬値: refinement, REFINEMENT: refinement, REFINE: refinement
+    };
+    return evaluateSimpleStatusExpression(formula, vars);
   }
 
-  function collectSelectedSkillEffects() {
+  function collectSelectedSkillEffects(mode = "selected") {
     const selected=[]; const jobSkills=context.skillsByJob.get(String(state.status.jobId))||[];
-    jobSkills.forEach(skill=>{const sid=String(skill["スキルID"]); const mode=String(skill["選択方式"]||""); if(mode==="AUTO"||state.selectedSkills.has(sid)) selected.push(skill)});
+    jobSkills.forEach(skill=>{const sid=String(skill["スキルID"]); const mode=String(skill["選択方式"]||""); if (mode==="AUTO"||state.selectedSkills.has(sid)) selected.push(skill)});
+    if (mode === "equipment") selected.length = 0;
+    if (mode === "passive") {
+      for (let i = selected.length - 1; i >= 0; i--) if (selected[i]["カテゴリ"] !== "パッシブ") selected.splice(i, 1);
+    }
     const rows=[]; const text=[];
     selected.forEach(skill=>(context.skillEffectsBySkill.get(String(skill["スキルID"]))||[]).forEach(effect=>{
       if(String(effect["ビルド反映"]??"TRUE").toUpperCase()==="FALSE")return;
@@ -873,6 +883,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
           }
           return `スキル：${String(skill["選択肢名"] || skill["スキル名"] || "スキル")}`;
         })(),
+        conditionText: (context.skillConditionMap?.get(String(effect["条件グループID"] || "")) || []).map(row => row["表示文"]).filter(Boolean).join(" ＆ "),
         effectText: String(effect["表示文"] || "")
       }); else if(effect["表示文"]) text.push(String(effect["表示文"]));
     }));
@@ -2732,7 +2743,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
 
   function normalizeOperator(value) {
     const op = String(value || "=").trim().toUpperCase();
-    if (op === "＝" || op === "==") return "=";
+    if (op === "＝" || op === "==" || op === "EQ") return "=";
     if (op === "≧") return ">=";
     if (op === "≦") return "<=";
     if (op === "≠" || op === "<>") return "!=";
@@ -2754,10 +2765,12 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     const equipped = selectedItems();
 
     const key = itemName.toUpperCase();
-    const effectiveStatus = evaluatingStatusFormulaConditions ? state.status : calculateEffectiveStatus().status;
-    if (["LV", "LEVEL", "レベル"].includes(key)) return effectiveStatus.lv;
+    if (["状態", "BUFF", "STATE"].includes(key)) return currentBattleStates();
+    const effectiveStatus = () => evaluatingStatusFormulaConditions ? state.status : calculateEffectiveStatus().status;
+    if (["ステータス合計", "STATUS_TOTAL"].includes(key)) return ["str","int","vit","agi","dex","crt"].reduce((sum, stat) => sum + Number(effectiveStatus()[stat] || 0), 0);
+    if (["LV", "LEVEL", "レベル"].includes(key)) return effectiveStatus().lv;
     if (["STR", "INT", "VIT", "AGI", "DEX", "CRT"].includes(key)) {
-      return effectiveStatus[key.toLowerCase()];
+      return effectiveStatus()[key.toLowerCase()];
     }
 
     if (["職業", "JOB"].includes(key)) {
@@ -2923,14 +2936,6 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     return result;
   }
 
-  // Attachment-slot groups are evaluated per occurrence, including duplicate crystals.
-  function effectMatchesEquipmentSlot(effect, sourceEntry) {
-    const rows = (context.conditionMap.get(String(effect["条件グループID"])) || [])
-      .filter(c => String(c["有効"] ?? "TRUE").toUpperCase() !== "FALSE");
-    if (!rows.some(c => ["装備箇所", "装備部位", "EQUIP_SLOT"].includes(String(c["条件項目"] || "").trim().toUpperCase()))) return true;
-    return evaluateConditionGroup(effect["条件グループID"], sourceEntry);
-  }
-
   function evaluateSimpleStatusExpression(expression, vars) {
     let expr = String(expression || "").trim();
     if (!expr) return NaN;
@@ -2941,13 +2946,14 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       .replace(/MIN/gi, "Math.min")
       .replace(/MAX/gi, "Math.max");
 
+    expr = expr.replaceAll("武器精錬値", String(vars["武器精錬値"] ?? 0));
     const names = Object.keys(vars).sort((a, b) => b.length - a.length);
     names.forEach(name => {
       const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       expr = expr.replace(new RegExp(`\\b${escaped}\\b`, "g"), String(Number(vars[name] || 0)));
     });
 
-    if (!/^[0-9+\-*/().,\sA-Za-z.]+$/.test(expr)) return NaN;
+    if (!/^[0-9+\-*/().,\s]+$/.test(expr.replace(/Math\.(?:floor|ceil|round|min|max)(?=\()/g, ""))) return NaN;
     try {
       const value = Function(`"use strict"; return (${expr});`)();
       return Number(value);
@@ -2967,6 +2973,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       STR: Number(statusValues.str || 0), INT: Number(statusValues.int || 0),
       VIT: Number(statusValues.vit || 0), AGI: Number(statusValues.agi || 0),
       DEX: Number(statusValues.dex || 0), CRT: Number(statusValues.crt || 0),
+      STATUS_TOTAL: ["str","int","vit","agi","dex","crt"].reduce((sum, key) => sum + Number(statusValues[key] || 0), 0),
       X: 0, Y: 0, Z: 0,
       武器精錬値: Number(state.build.equipmentSettings.weapon?.refinement || 0),
       REFINEMENT: Number(state.build.equipmentSettings.weapon?.refinement || 0),
@@ -3016,6 +3023,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       blb: Math.min(100, Math.max(0, Number(state.status.blb || 0)))
     };
     const deltas = [];
+    const input = {...status};
     const selectedEntries = allSelectedSourceEntries();
 
     const statusKeyMap = {
@@ -3024,6 +3032,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     };
 
     selectedEntries.forEach(sourceEntry => {
+      const seen = new Set();
       (context.effectsByItem.get(String(sourceEntry.id)) || []).forEach(effect => {
         if (!isFormulaEffect(effect)) return;
         const groupId = effect["条件グループID"];
@@ -3036,13 +3045,16 @@ function formatDisplayNumber(value, maxDecimals = 2) {
           finally { evaluatingStatusFormulaConditions = false; }
           if (!applies) return;
         }
-        const contributions = evaluateFormulaEffectContributions(effect, status);
+        const contributions = evaluateFormulaEffectContributions(effect, input);
         contributions.forEach(contribution => {
           const statName = String(contribution.statId || "").toUpperCase();
           const key = statusKeyMap[statName];
           if (!key || statName === "LV") return;
           const applied = Math.trunc(Number(contribution.value));
           if (!Number.isFinite(applied) || applied === 0) return;
+          const signature = JSON.stringify([statName, applied, groupId || ""]);
+          if (seen.has(signature)) return;
+          seen.add(signature);
           status[key] += applied;
           deltas.push({
             statId: statName,
@@ -3276,8 +3288,8 @@ function formatDisplayNumber(value, maxDecimals = 2) {
 
   const STAT_NAME_ALIASES = {
     "詠唱":"詠唱時間",
-    "ボスに物理":"ボス物理",
-    "ボスに魔法":"ボス魔法",
+    "ボス物理":"ボスに物理",
+    "ボス魔法":"ボスに魔法",
     "スペルバースト":"スペルバースト率",
     "物理貫通率":"物理貫通",
     "魔法貫通率":"魔法貫通",
@@ -3315,25 +3327,41 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     return normalizeAbilityName(aliased);
   }
 
-  function findStatIdByDisplayName(targetName) {
-    // STAT_MASTERを優先
-    for (const [statId] of context.statMap.entries()) {
-      if (displayStatName(String(statId)) === targetName) return String(statId);
-    }
+  const TOTAL_COMPOSITES = Object.freeze({
+    "ATK・MATK":["ATK","MATK"],
+    "MaxHP・MP":["MaxHP","MaxMP"],
+    "ボスに物理・魔法":["ボスに物理","ボスに魔法"],
+    "物理・魔法貫通":["物理貫通","魔法貫通"],
+    "物理・魔法耐性":["物理耐性","魔法耐性"],
+    "絶対・魔法回避":["絶対回避","魔法回避"],
+    "ディレイ":["スキルディレイ","アイテムディレイ"]
+  });
 
-    // ITEM_EFFECT側も検索
-    for (const effects of context.effectsByItem.values()) {
-      for (const effect of (effects || [])) {
-        const statId = String(effect["能力ID"] || "");
-        if (statId && displayStatName(statId) === targetName) return statId;
-      }
-    }
-
-    // 能力ID自体が表示名のケース（スキルDB等）
-    return targetName;
+  function canonicalTotalName(raw) {
+    const name = normalizeAbilityName(raw).replace(/^更(?:に|なる)/, "").replace(/[･､、,／/]/g, "・");
+    return ({
+      "ボス物理":"ボスに物理", "ボス魔法":"ボスに魔法", "ボス物理・魔法":"ボスに物理・魔法",
+      "MaxHP・MaxMP":"MaxHP・MP", "クリーンヒット威力":"クリーンヒットダメージ"
+    })[name] || name;
   }
 
-function collectTotalData() {
+  function splitLegacyCondition(name) {
+    const match = /^(イグナイト中|残心中|月光中|循環中)[：:、]?(.+)$/.exec(name);
+    return match ? {state: match[1], name: match[2]} : null;
+  }
+
+  function currentBattleStates() {
+    const active = [];
+    if (document.getElementById("totalIgnite")?.checked) active.push("イグナイト中");
+    for (const skill of context.skillsByJob?.get(String(state.status.jobId)) || []) {
+      if (!state.selectedSkills.has(String(skill["スキルID"]))) continue;
+      if (skill["スキル名"] === "残心") active.push("残心中");
+      if (skill["スキル名"] === "月光斬" && skill["選択肢名"] === "月光") active.push("月光中");
+    }
+    return active;
+  }
+
+  function collectTotalData(mode = "selected") {
     const selectedEntries = allSelectedSourceEntries();
     const selectedIds = selectedEntries.map(entry => entry.id);
     const totals = new Map(), textOnly = [];
@@ -3363,191 +3391,73 @@ function collectTotalData() {
       totals.set(key, current);
     };
 
-    // v2.9.11: 同一アイテムに「個別能力」と「複合能力」が両方登録されている場合、
-    // 複合能力の分配で二重加算しないため、各アイテムが直接持つ能力名を先に記録する。
-    const directAbilityNamesBySource = new Map();
-    const directAbilityKeysBySource = new Map();
-    selectedEntries.forEach(sourceEntry => {
-      const names = new Set();
-      const keys = new Set();
-      (context.effectsByItem.get(sourceEntry.id) || []).forEach(effect => {
-        if (isFormulaEffect(effect)) return;
-        const statId = String(effect["能力ID"] || "");
-        if (!statId) return;
-        const name = String(displayStatName(statId) || "")
-          .replace(/[\s　]+/g, "")
-          .replace(/－/g, "-");
-        if (name) {
-          names.add(name);
-          keys.add(`${name}__${normalizeTotalUnit(statId, effect["単位"] || "")}`);
-        }
-      });
-      directAbilityNamesBySource.set(String(sourceEntry.id), names);
-      directAbilityKeysBySource.set(String(sourceEntry.id), keys);
-    });
-
     const addNumeric = (statId, unit, numeric, sourceInfo) => {
-      const displayName = String(displayStatName(statId) || "")
-        .replace(/[\s　]+/g, "")
-        .replace(/－/g, "-");
-
-      // v2.6.6:
-      // 「ディレイ」はスキルディレイ・アイテムディレイの両方を短縮する共通値として扱う。
-      // 合計欄には「ディレイ」単独行を出さず、2項目へ吸収する。
-      // v2.9.11: 複合能力は最終値が分かるよう個別能力へ分配して集計する。
-      // 例: 「絶対・魔法回避 +17%」→ 絶対回避 +17% / 魔法回避 +17%
-      const compositeTargets = {
-        "絶対・魔法回避": ["絶対回避", "魔法回避"],
-        "物理・魔法耐性": ["物理耐性", "魔法耐性"]
-      };
-      const targets = compositeTargets[displayName];
-      if (targets) {
-        const directNames = directAbilityNamesBySource.get(String(sourceInfo?.id || "")) || new Set();
-        targets.forEach(targetName => {
-          // 同一アイテムに対象の個別能力が既にある場合は、複合能力からは加算しない。
-          if (directNames.has(targetName)) return;
-          const targetId = findStatIdByDisplayName(targetName) || targetName;
-          addNumericRaw(targetId, unit, numeric, {
-            ...sourceInfo,
-            effectText: sourceInfo?.effectText || `${displayName}${numeric > 0 ? "+" : ""}${numeric}${unit || ""}`,
-            sourceAbility: displayName,
-            appliedAs: targetName
-          });
+      const name = canonicalTotalName(displayStatName(statId));
+      for (const target of TOTAL_COMPOSITES[name] || [name]) {
+        addNumericRaw(target, unit, numeric, {
+          ...sourceInfo, sourceAbility: name, appliedAs: target
         });
-        return;
       }
-
-      if (displayName === "ディレイ") {
-        // 共通ディレイはスキル/アイテムの両方へ展開する。
-        // v2.9.20: 同じアイテムに同単位の個別ディレイが登録済みなら、
-        // 共通ディレイ側からは重ねて加算しない（二重発動防止）。
-        const skillDelayId = findStatIdByDisplayName("スキルディレイ") || "スキルディレイ";
-        const itemDelayId = findStatIdByDisplayName("アイテムディレイ") || "アイテムディレイ";
-        const normalizedUnit = normalizeTotalUnit(statId, unit);
-        const directKeys = directAbilityKeysBySource.get(String(sourceInfo?.id || "")) || new Set();
-
-        const sharedSource = {
-          ...sourceInfo,
-          effectText: sourceInfo?.effectText || `ディレイ${numeric > 0 ? "+" : ""}${numeric}${normalizedUnit || ""}`,
-          sourceAbility: "ディレイ"
-        };
-
-        if (!directKeys.has(`スキルディレイ__${normalizedUnit}`)) {
-          addNumericRaw(skillDelayId, normalizedUnit, numeric, {
-            ...sharedSource,
-            appliedAs: "スキルディレイ"
-          });
-        }
-
-        if (!directKeys.has(`アイテムディレイ__${normalizedUnit}`)) {
-          addNumericRaw(itemDelayId, normalizedUnit, numeric, {
-            ...sharedSource,
-            appliedAs: "アイテムディレイ"
-          });
-        }
-
-        return;
-      }
-
-      addNumericRaw(statId, unit, numeric, sourceInfo);
     };
 
-    selectedEntries.forEach(sourceEntry => {
-      const seenEffectSignatures = new Set();
-      (context.effectsByItem.get(sourceEntry.id) || []).filter(effect => {
-        // SPコーダル: 既存の体/追加条件と意味が同じ後追い差分を二重計上しない。
-        if (sourceEntry.id === "CR000045" && ["CREFF001551","CREFF001552"].includes(String(effect["効果ID"]))) return false;
-        if (isFormulaEffect(effect)) return false;
-        const groupId = effect["条件グループID"];
-        if (!effectMatchesEquipmentSlot(effect, sourceEntry)) { inactiveConditional.push(effect); return false; }
-        if (!isBlank(groupId)) activeConditional.push(effect);
-        return true;
-      }).forEach(effect => {
+    const statusResult = calculateEffectiveStatus();
+    const effectiveForFormula = statusResult.status;
+    const statusAbilityIds = new Set(["STR", "INT", "VIT", "AGI", "DEX", "CRT"]);
+    for (const sourceEntry of selectedEntries) {
+      const seen = new Set();
+      for (const effect of context.effectsByItem.get(sourceEntry.id) || []) {
+        if (sourceEntry.id === "CR000045" && ["CREFF001551","CREFF001552"].includes(String(effect["効果ID"]))) continue;
         const statId = String(effect["能力ID"] || "");
-        const numeric = Number(effect["値"]);
-        if (statId && Number.isFinite(numeric) && !isBlank(effect["値"])) {
-          const unit = normalizeTotalUnit(statId, effect["単位"] || "");
-          const groupId = effect["条件グループID"];
-          const displayName = String(displayStatName(statId) || statId).replace(/[\s　]+/g, "");
-          // v3.0.50: 「オートスキル発動」を特殊効果の有無フラグとして値=1で保持する旧データは、
-          // 発動率+1%として加算しない。数値の発動率は % 単位、または計算式から得られるものだけを集計する。
-          const rawAbilityName = String(effect["能力ID"] || "").normalize("NFKC").replace(/[\s　]+/g, "");
-          const isAutoSkillAlias = ["オート", "オートスキル", "オートスキル発動", "更にオートスキル発動", "オートスキル発動率"].includes(rawAbilityName);
-          const isSpecialFlag = String(effect["効果種類"] || "").trim() === "特殊" && String(effect["単位"] || "").trim() === "";
-          if (isAutoSkillAlias && isSpecialFlag) {
-            const text = String(effect["表示文"] || "").trim();
-            if (text && !textOnly.includes(text)) textOnly.push(text);
-            return;
+        const legacy = splitLegacyCondition(displayStatName(statId));
+        const groupId = String(effect["条件グループID"] || "");
+        const group = context.conditionMap.get(groupId) || [];
+        const conditionText = group.map(row => row["表示文"]).filter(Boolean).join(" ＆ ") || legacy?.state || groupId;
+        const conditionIdentity = group.map(row => [
+          String(row["条件項目"] || "").replace(/装備部位|EQUIP_SLOT/i, "装備箇所"),
+          normalizeOperator(row["演算子"]),
+          row["比較値ID"] || row["比較値"], row["論理結合"] || "AND"
+        ]);
+        if (legacy && !groupId) conditionIdentity.push(["状態", "=", legacy.state, "AND"]);
+        const conditionKey = JSON.stringify(conditionIdentity.length ? conditionIdentity : groupId);
+        const applies = (!groupId || evaluateConditionGroup(groupId, sourceEntry)) && (!legacy || currentBattleStates().includes(legacy.state));
+        const values = isFormulaEffect(effect)
+          ? evaluateFormulaEffectContributions(effect, effectiveForFormula).filter(row => !statusAbilityIds.has(row.statId.toUpperCase()))
+          : isBlank(effect["値"]) ? [] : [{statId: legacy?.name || statId, value: Number(effect["値"])}];
+        if (!values.length && !isFormulaEffect(effect) && effect["表示文"] && !conditionText) textOnly.push(String(effect["表示文"]));
+        if (isFormulaEffect(effect) && !values.length && !evaluateFormulaEffectContributions(effect, effectiveForFormula).length && applies) {
+          const label = effectDisplayText(effect);
+          if (label) textOnly.push("未計算：" + label);
+        }
+        if (conditionText && !values.length) (applies ? activeConditional : inactiveConditional).push({...effect, conditionText, sourceLabel: sourceEntry.label});
+        for (const row of values) {
+          if (!row.statId || !Number.isFinite(row.value)) continue;
+          const name = canonicalTotalName(displayStatName(row.statId));
+          if (name === "オートスキル発動率" && effect["効果種類"] === "特殊" && isBlank(effect["単位"])) {
+            if (applies && effect["表示文"]) textOnly.push(String(effect["表示文"]));
+            continue;
           }
-          const signature = `${displayName}__${unit}__${numeric}__${String(groupId || "")}`;
-          // v2.9.20: 同一アイテム内に同じ能力・値・単位・条件の重複行があっても1回だけ反映。
-          if (seenEffectSignatures.has(signature)) return;
-          seenEffectSignatures.add(signature);
-          const group = !isBlank(groupId) ? (context.conditionMap.get(String(groupId)) || []) : [];
-          const conditionText = group.map(condition => condition["表示文"]).filter(Boolean).join(" ＆ ");
-          addNumeric(statId, unit, numeric, {
-            id: sourceEntry.id,
-            name: sourceEntry.name,
-            label: sourceEntry.label,
-            kind: sourceEntry.kind,
-            value: numeric,
-            unit,
-            conditionText,
-            effectText: String(effect["表示文"] || "")
+          const unit = normalizeTotalUnit(name, effect["単位"]);
+          const value = isFormulaEffect(effect) && unit !== "秒" && !/詠唱時間|時間/.test(name) ? Math.floor(row.value + 1e-9) : row.value;
+          const targets = TOTAL_COMPOSITES[name] || [name];
+          const pending = targets.filter(target => {
+            const signature = JSON.stringify([target, unit, value, conditionKey]);
+            if (seen.has(signature)) return false;
+            seen.add(signature);
+            return true;
           });
-        } else if (effect["表示文"]) {
-          textOnly.push(String(effect["表示文"]));
-        }
-      });
-    });
-
-    // v3.0.43: 数式能力を現在ステータスから計算して合計能力へ反映。
-    // ステータス6種は calculateEffectiveStatus() 側で処理し、ここでは二重加算しない。
-    const effectiveForFormula = calculateEffectiveStatus().status;
-    const statusAbilityIds = new Set(["STR","INT","VIT","AGI","DEX","CRT"]);
-    selectedEntries.forEach(sourceEntry => {
-      const seenFormulaSignatures = new Set();
-      (context.effectsByItem.get(sourceEntry.id) || []).forEach(effect => {
-        if (!isFormulaEffect(effect)) return;
-        const groupId = effect["条件グループID"];
-        if (!effectMatchesEquipmentSlot(effect, sourceEntry)) { inactiveConditional.push(effect); return; }
-        if (!isBlank(groupId)) activeConditional.push(effect);
-        const contributions = evaluateFormulaEffectContributions(effect, effectiveForFormula);
-        if (!contributions.length) {
-          const text = effectDisplayText(effect);
-          if (text && !textOnly.includes(text)) textOnly.push(text);
-          return;
-        }
-        contributions.forEach(contribution => {
-          const rawStatId = String(contribution.statId || "").trim();
-          if (!rawStatId || statusAbilityIds.has(rawStatId.toUpperCase())) return;
-          // v3.0.45: 数式由来の能力名も通常能力と同じ正規化を通す。
-          // 例: 「オートスキル発」→「オートスキル発動率」。
-          const canonicalName = normalizeAbilityName(displayStatName(rawStatId));
-          const statId = findStatIdByDisplayName(canonicalName) || canonicalName || rawStatId;
-          let numeric = Number(contribution.value);
-          if (!Number.isFinite(numeric)) return;
-          const unit = normalizeTotalUnit(statId, effect["単位"] || "");
-          // v3.0.49: 装備等の計算式も原則切り捨て。時間系だけ小数を保持。
-          const keepDecimal = unit === "秒" || /ディレイ|詠唱時間|時間/.test(canonicalName);
-          if (!keepDecimal) numeric = Math.floor(numeric + 1e-9);
-          const signature = `${canonicalName}__${unit}__${numeric}__${String(groupId || "")}`;
-          if (seenFormulaSignatures.has(signature)) return;
-          seenFormulaSignatures.add(signature);
-          const group = !isBlank(groupId) ? (context.conditionMap.get(String(groupId)) || []) : [];
-          const conditionText = group.map(condition => condition["表示文"]).filter(Boolean).join(" ＆ ");
-          addNumeric(statId, unit, numeric, {
-            id: sourceEntry.id, name: sourceEntry.name, label: sourceEntry.label,
-            kind: "装備数式", value: numeric, unit, conditionText,
+          if (!pending.length) continue;
+          if (conditionText) (applies ? activeConditional : inactiveConditional).push({...effect, conditionText, sourceLabel: sourceEntry.label});
+          if (!applies) continue;
+          for (const target of pending) addNumericRaw(target, unit, value, {
+            id: sourceEntry.id, name: sourceEntry.name, label: sourceEntry.label, kind: sourceEntry.kind,
+            value, unit, conditionText, sourceAbility: name, appliedAs: target,
             effectText: String(effect["表示文"] || effect["数式"] || "")
           });
-        });
-      });
-    });
+        }
+      }
+    }
 
-    // v2.9.17: 装備のステータス変換式を合計能力へ反映。
-    // 例: 流離の服「STRの半分をCRTに変換」→ STR減少 / CRT増加。
-    const transformedStatus = calculateEffectiveStatus();
+    const transformedStatus = statusResult;
     transformedStatus.deltas.forEach(delta => {
       addNumeric(delta.statId, delta.unit, delta.value, {
         id: delta.sourceId,
@@ -3561,7 +3471,7 @@ function collectTotalData() {
       });
     });
 
-    const skillData = collectSelectedSkillEffects();
+    const skillData = collectSelectedSkillEffects(mode);
     skillData.rows.forEach(row => {
       addNumeric(row.statId, row.unit, row.value, {
         id: "skill",
@@ -3570,7 +3480,7 @@ function collectTotalData() {
         kind: "スキル",
         value: row.value,
         unit: row.unit,
-        conditionText: "",
+        conditionText: row.conditionText || "",
         effectText: row.effectText || ""
       });
     });
@@ -3642,8 +3552,8 @@ function collectTotalData() {
     // 2) 装備・特殊性能などで「ダブルアタックSL+1 / SLv+1」等を取得している
     // 場合だけ表示する。スナイパーを選んだだけでは表示しない。
     const mergedRows = [...mergedByDisplay.values()];
-    const isSniper = String(state.status.jobId || "") === "JOB004";
-    const hiddenOn = isSniper && state.selectedSkills.has("SNPSK000010");
+    const isSniper = mode !== "equipment" && String(state.status.jobId || "") === "JOB004";
+    const hiddenOn = mode === "selected" && isSniper && state.selectedSkills.has("SNPSK000010");
     const doubleAttackGrantText = [
       ...textOnly.map(v => String(v || "")),
       ...mergedRows.flatMap(row => (row.sources || []).map(src =>
@@ -3708,7 +3618,7 @@ function collectTotalData() {
     // 現行Android/iOS版Wikiの記載「オートスキル発動率+3%毎にシェルブレイク率+1%」に準拠。
     // モンクかつシェルブレイクLv3選択時のみ、最終オートスキル発動率 ÷ 3 の整数部を加算する。
     const isMonk = String(state.status.jobId || "") === "JOB010";
-    const shellBreakOn = isMonk && state.selectedSkills.has("MONSK000022");
+    const shellBreakOn = mode !== "equipment" && isMonk && state.selectedSkills.has("MONSK000022");
     if (shellBreakOn) {
       const autoSkillRateForShell = [...mergedByDisplay.values()]
         .filter(row => {
@@ -3753,7 +3663,7 @@ function collectTotalData() {
     // マルチキャスト自身の「詠唱時間+100%」は減衰判定から除外するため、
     // 通常の装備・クリスタ・スキル等から集計された最終「詠唱時間%」のみを使用する。
     const isHighWizard = String(state.status.jobId || "") === "JOB007";
-    const multiCastOn = isHighWizard && state.selectedSkills.has("HWSK000026");
+    const multiCastOn = mode === "selected" && isHighWizard && state.selectedSkills.has("HWSK000026");
     if (multiCastOn) {
       const castTimeRate = [...mergedByDisplay.values()]
         .filter(row => {
@@ -3817,7 +3727,7 @@ function collectTotalData() {
       return (context.statMap.get(x.statId)?.["表示順"] || 9999) -
         (context.statMap.get(y.statId)?.["表示順"] || 9999);
     });
-    return { selectedIds, selectedEntries, rows, textOnly, activeConditional, inactiveConditional };
+    return { mode, selectedIds, selectedEntries, rows, textOnly: [...new Set(textOnly)], activeConditional, inactiveConditional, skillCount: skillData.selected.length };
   }
 
   function selectedItemName(id) {
@@ -3868,7 +3778,7 @@ function collectTotalData() {
     });
 
     // スクショでは「選択肢名(Lv1等)」だけでなく、必ずスキル名とLv/状態をセット表示する。
-    const skillNames = collectSelectedSkillEffects().selected.map(skill => {
+    const skillNames = collectSelectedSkillEffects(totalData.mode).selected.map(skill => {
       const name=String(skill["スキル名"] || skill["選択肢名"] || skill["スキルID"] || "スキル").trim();
       const choice=String(skill["選択肢名"] || skill["適用Lv"] || skill["最大Lv"] || "").trim();
       if(!choice || choice===name) return name;
@@ -3892,17 +3802,22 @@ function collectTotalData() {
           <section><h4>レリック</h4><p class="screenshot-tags">${relicNames.length ? relicNames.map(name => `<span>${escapeHtml(name)}</span>`).join("") : '<span class="empty-mini">未選択</span>'}</p></section>
           <section><h4>スキル</h4><p class="screenshot-tags">${skillNames.length ? skillNames.map(name => `<span>${escapeHtml(name)}</span>`).join("") : '<span class="empty-mini">未選択</span>'}</p></section>
         </div>
-        <section><h4>合計能力</h4><ul class="screenshot-totals">${totalRows || '<li class="empty-mini">能力なし</li>'}${passiveRows}</ul></section>
+        <section><h4>合計能力${totalData.mode === "equipment" ? "（装備のみ）" : totalData.mode === "passive" ? "（装備＋パッシブ）" : ""}</h4><ul class="screenshot-totals">${totalRows || '<li class="empty-mini">能力なし</li>'}${passiveRows}</ul></section>
       </article>`;
   }
 
   function renderTotals() {
     // v3.0.43: 再計算前に旧表示を消し、解除/リセット後の残像を防ぐ。
     totalEffects.innerHTML = "";
-    const totalData = collectTotalData();
+    const totalData = collectTotalData(document.getElementById("totalMode").value);
     const { selectedIds, rows, textOnly, activeConditional, inactiveConditional } = totalData;
-    selectedCount.textContent = `${selectedIds.length}件＋スキル${collectSelectedSkillEffects().selected.length}件`;
+    selectedCount.textContent = `${selectedIds.length}件＋スキル${totalData.skillCount}件`;
 
+    const statusHtml = ["STR","INT","VIT","AGI","DEX","CRT"].map(name => {
+      const input = Number(state.status[name.toLowerCase()] || 0);
+      const delta = rows.find(row => row.statId === name && row.unit === "")?.value || 0;
+      return `<li><b>${name}</b> ${input} ${delta < 0 ? "−" : "+"} ${Math.abs(delta)} = ${input + delta}</li>`;
+    }).join("");
     const totalsHtml =
       rows.map((row, rowIndex) => {
         const name = displayStatName(row.statId);
@@ -3911,8 +3826,8 @@ function collectTotalData() {
         const sourceHtml = sources.map(source => {
           const sourceValue = `${source.value > 0 ? "+" : ""}${formatDisplayNumber(source.value)}${source.unit || ""}`;
           const condition = source.conditionText ? `<small class="total-source-condition">条件：${escapeHtml(source.conditionText)}</small>` : "";
-          const appliedFrom = source.sourceAbility === "ディレイ"
-            ? `<small class="total-source-condition">共通ディレイとして反映</small>`
+          const appliedFrom = source.sourceAbility && source.sourceAbility !== source.appliedAs
+            ? `<small class="total-source-condition">${escapeHtml(source.sourceAbility)}から反映</small>`
             : "";
           return `<div class="total-source-row">
             <span><b>${escapeHtml(source.label)}</b><em>${escapeHtml(source.name)}</em>${condition}${appliedFrom}</span>
@@ -3940,6 +3855,7 @@ function collectTotalData() {
       ).join("");
 
     const conditionLabel = effect => {
+      if (effect.conditionText) return effect.conditionText;
       const group = context.conditionMap.get(String(effect["条件グループID"])) || [];
       return group
         .map(condition => condition["表示文"])
@@ -3952,7 +3868,7 @@ function collectTotalData() {
           <h3>発動中の条件付き能力</h3>
           ${activeConditional.map(effect => `
             <div class="condition-result is-active">
-              <span>${escapeHtml(conditionLabel(effect))}</span>
+              <span>${escapeHtml([effect.sourceLabel, conditionLabel(effect)].filter(Boolean).join(" · "))}</span>
               <strong>${escapeHtml(effectDisplayText(effect))}</strong>
             </div>
           `).join("")}
@@ -3964,7 +3880,7 @@ function collectTotalData() {
           <h3>未発動の条件付き能力</h3>
           ${inactiveConditional.map(effect => `
             <div class="condition-result is-inactive">
-              <span>${escapeHtml(conditionLabel(effect))}</span>
+              <span>${escapeHtml([effect.sourceLabel, conditionLabel(effect)].filter(Boolean).join(" · "))}</span>
               <strong>${escapeHtml(effectDisplayText(effect))}</strong>
             </div>
           `).join("")}
@@ -3983,9 +3899,11 @@ function collectTotalData() {
       return;
     }
 
-    totalEffects.innerHTML = totalsHtml + activeHtml + inactiveHtml;
+    totalEffects.innerHTML = `<details><summary>入力・増加量・補正後ステータス</summary><ul>${statusHtml}</ul></details>` + totalsHtml + activeHtml + inactiveHtml;
     renderScreenshotSummary(totalData);
   }
+  for (const id of ["totalMode", "totalIgnite"]) document.getElementById(id).addEventListener("change", renderTotals);
+
   function openPicker(slotToken) {
     state.pickerSlot = slotToken;
     state.pickerQuery = "";
@@ -4498,6 +4416,17 @@ function collectTotalData() {
     if(window.IrunaWikiData){state.items=state.items.map(window.IrunaWikiData.overlayItem);state.effects=window.IrunaWikiData.mergeEffects(state.effects);}
     if(window.IrunaNovemberCalculation)state.effects=window.IrunaNovemberCalculation.mergeEffects(state.effects);
     state.effects = [...state.effects, ...(window.IRUNA_DECEMBER_PRODUCTION_EFFECTS || [])];
+    const corrections = window.IRUNA_BUILD_VERIFIED_EFFECTS;
+    if (corrections) {
+      state.effects = state.effects.map(effect => {
+        const correction = corrections.effectCorrections[effect["効果ID"]];
+        return correction ? {...effect, ...correction} : effect;
+      });
+      const ids = new Set(state.effects.map(effect => effect["効果ID"]));
+      state.effects = [...state.effects, ...corrections.effects.filter(effect => !ids.has(effect["効果ID"]))];
+      const conditionIds = new Set(state.conditions.map(condition => condition["条件ID"]));
+      state.conditions = [...state.conditions, ...corrections.conditions.filter(condition => !conditionIds.has(condition["条件ID"]))];
+    }
     mergeJobMaster();
     buildIndexes();
     window.IrunaItemFilters.setContext(context);
