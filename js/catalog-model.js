@@ -106,6 +106,22 @@
         return {...row,...change};
       });
     }
+    if(additions.requirements){
+      const levels=new Map(additions.requirements.map(r=>[r.レシピID,r.他必要Lv]));
+      for(const r of additions.recipes){
+        if(r.掲載分野&&(!Array.isArray(r.掲載分野)||!r.掲載分野.includes(r.生産分野)||r.掲載分野.some(f=>!fields.includes(f))))throw Error("掲載分野が不正です");
+      }
+      next.recipes=next.recipes.map(r=>levels.has(r.レシピID)&&r.他必要Lv==="{}"?{...r,他必要Lv:levels.get(r.レシピID)}:r);
+    }
+    if(additions.materialLinks){
+      const names=new Map(next.items.map(item=>[item.アイテムID,item.名前]));
+      next.materialLinks=new Map();
+      for(const {name,material,drop} of additions.materialLinks){
+        if(!name||normalize(name)!==normalize(names.get(material))||normalize(name)!==normalize(names.get(drop))||material===drop||next.materialLinks.has(material)||next.materialLinks.has(drop))throw Error("素材名の関連付けが不正です");
+        next.materialLinks.set(material,drop);
+        next.materialLinks.set(drop,material);
+      }
+    }
     return validate(next);
   }
   const api = {mergeAdditions,fields,key,normalize,validate,mergeLocations,defaults,requiredLevels,canCraft,moveFavorite,relatedItemIds,groupDrops};

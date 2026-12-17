@@ -10,6 +10,7 @@
     // Resolve references after merging the base and supplemental item tables.
     const additions=window.IRUNA_ADDITIONS_109;
     if (additions) data=model.mergeAdditions(data,additions);
+    if(window.IRUNA_ADDITIONS_110)data=model.mergeAdditions(data,window.IRUNA_ADDITIONS_110);
     data=window.IrunaMonsterAttributes.apply(data);
     const saved = localStorage.getItem(model.key);
     if (saved !== null) { env.validateValue(model.key,saved); settings = JSON.parse(saved); }
@@ -35,7 +36,7 @@
   for (const rows of materialsByRecipe.values()) rows.sort((a,b) => a["表示順"]-b["表示順"]);
   const materialRows = id => materialsByRecipe.get(id) || [];
   const resultRows = id => resultsByRecipe.get(id) || [];
-  const recipeSearch = new Map(data.recipes.map(r => [r["レシピID"],model.normalize([r["レシピ名"],r["生産分野"],...materialRows(r["レシピID"]).map(m => name(m["素材アイテムID"])),...resultRows(r["レシピID"]).map(m => name(m["完成アイテムID"]))].join(" "))]));
+  const recipeSearch = new Map(data.recipes.map(r => [r["レシピID"],model.normalize([r["レシピ名"],r["生産分野"],...(r.掲載分野||[]),...materialRows(r["レシピID"]).map(m => name(m["素材アイテムID"])),...resultRows(r["レシピID"]).map(m => name(m["完成アイテムID"]))].join(" "))]));
   const itemFilters = window.IrunaItemFilters;
   itemFilters.populate($("craftEffect"));
   const outputItems = id => resultRows(id).map(r=>items.get(r["完成アイテムID"])).filter(Boolean);
@@ -54,7 +55,7 @@
     const validRange = Number.isInteger(min) && Number.isInteger(max) && min >= 0 && max <= 999 && min <= max;
     $("craftSort").disabled = $("craftOnlyFavorite").checked;
     $("craftFilterHint").textContent = !validRange ? "Lv範囲は0～999の整数で、下限≦上限にしてください。" : $("craftOnlyFavorite").checked ? "お気に入りだけ表示中は、自分で並べた順番を優先します。" : "完成品の区分・効能は大成功の完成品も対象です。効能の記載がないものは推測せず区別しています。";
-    let rows = data.recipes.filter(active).filter(r => (!field || r["生産分野"] === field) &&
+    let rows = data.recipes.filter(active).filter(r => (!field || r["生産分野"] === field || r.掲載分野?.includes(field)) &&
       validRange && r["レシピLv"] >= min && r["レシピLv"] <= max && (!kind || r["生産種別"] === kind) &&
       ((!itemType && !effect && !effectQuery.trim()) || outputItems(r["レシピID"]).some(item => (!itemType || itemFilters.kind(item) === itemType) && itemFilters.matches(item,effect,effectQuery))) &&
       (!$("craftOnlyPossible").checked || model.canCraft(r,settings)) &&
@@ -75,7 +76,7 @@
     $("craftList").innerHTML = rows.slice(0,visibleRecipes).map(r => {
       const id = r["レシピID"], favorite = settings.favorites.includes(id), index = settings.favorites.indexOf(id);
       return `<article class="catalog-card" data-recipe-card="${esc(id)}"><h3>${esc(r["レシピ名"])}</h3>
-      <p>${esc(r["生産分野"])} Lv${r["レシピLv"]} · ${String(r["確認状態"]||"").startsWith("要確認")?"詳細未確認":model.canCraft(r,settings)?"Lv条件を満たしています":"Lv不足"}</p>
+      <p>${esc(r.掲載分野?.join(" / ")||r["生産分野"])} Lv${r["レシピLv"]} · ${String(r["確認状態"]||"").startsWith("要確認")?"詳細未確認":model.canCraft(r,settings)?"Lv条件を満たしています":"Lv不足"}</p>
       <p class="catalog-note">${esc(r["生産種別"] || "作成")}${Object.keys(model.requiredLevels(r)).length ? " · 他必要Lv：" + Object.entries(model.requiredLevels(r)).map(([f,n]) => `${esc(f)} Lv${n}`).join(" / ") : ""}</p>
       <div class="catalog-actions"><button type="button" class="button button-secondary" data-favorite="${esc(id)}" aria-pressed="${favorite}">${favorite?"★ お気に入り解除":"☆ お気に入り登録"}</button>
       ${favorite && $("craftOnlyFavorite").checked?`<button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="-1" ${index===0?"disabled":""}>↑ 上へ</button><button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="1" ${index===settings.favorites.length-1?"disabled":""}>↓ 下へ</button>`:""}</div>
@@ -138,7 +139,7 @@
     $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=false;$("craftSort").value="levelAsc";renderCraft();
   });
   $("dropSearch").addEventListener("input",()=>locations.search());
-  const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[])];
+  const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[])];
   let forgeItems=items, forgeTarget="", forgeLimit=30;
   const forgeRelated=(row,id)=>row.from===id||row.to===id||(row.materials||[]).some(m=>m[2]===id);
   $("forgeTown").append(...[...new Set(forgeRows.map(row=>row.place))].map(place=>new Option(place,place)));
@@ -185,13 +186,19 @@
   renderForge();
   window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
     window.IrunaEventLinks?.decorate(item,$("modalEffectArea"));
-    const id=item["アイテムID"], uses=data.materials.filter(m => active(m) && m["素材アイテムID"]===id);
+    const id=item["アイテムID"], linked=data.materialLinks?.get(id);
+    const uses=data.materials.filter(m => active(m) && m["素材アイテムID"]===id);
     const outputs=data.results.filter(m => active(m) && m["完成アイテムID"]===id);
     const wiki=window.IrunaWikiData?.evidence.get(id);
     const forge=forgeRows.filter(row=>forgeRelated(row,id));
     if(!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
     const panel=document.createElement("section");panel.className="catalog-modal-links";
     panel.innerHTML=`<h3>入手先・生産</h3>${button("data-drop-item",id,"入手先を調べる")}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;
+    if(linked){
+      const relation=document.createElement("p");
+      relation.innerHTML="同名の登録を参照 · "+button("data-item",linked,name(linked)+"（"+items.get(linked).分類+"）")+" "+button("data-drop-item",linked,"入手先");
+      panel.appendChild(relation);
+    }
     $("modalEffectArea").appendChild(panel);
     if(forge.length||(/強化/.test(item["名前"])&&["武器","体","追加","特殊","防具"].includes(item["分類"]))){const section=document.createElement("section");section.className="catalog-modal-links";section.innerHTML="<h3>鍛冶屋の作成・強化</h3>"+(forge.map(forgeCard).join("")||"<p>強化元・鍛冶屋・素材・費用は未照合です。</p>");$("modalEffectArea").appendChild(section);}
     if(window.IrunaWikiData?.isCatalogOnly(item)){

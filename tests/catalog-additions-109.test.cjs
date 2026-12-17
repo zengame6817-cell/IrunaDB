@@ -65,8 +65,48 @@ test('repairs fill only matched empty slots, preserving rates and source data',(
 });
 test('every event acquisition, related item and checklist entry has an item detail target',()=>{
  for(const path of ['data/event-loot.js','data/event-guides.js'])vm.runInContext(read(path),ctx);
- const items=[...data.items,...require('../data/db.json').data.items].filter(x=>x.有効!==false);
+ const items=[...data.items,...w.IRUNA_ADDITIONS_110.items,...require('../data/db.json').data.items].filter(x=>x.有効!==false);
  const names=new Set(items.map(i=>m.normalize(i.分類==='レリック'?'□'+i.名前.replace(/^□/,''):w.IrunaWikiData.itemName(i))));
  const links=[...w.IRUNA_EVENT_LOOT.map(x=>x.name),...w.IRUNA_EVENT_GUIDES.guides.flatMap(g=>[...(g.relatedItems||[]),...g.items.filter(x=>!x.archived).map(x=>x.name)])];
  assert.deepEqual(links.filter(n=>!names.has(m.normalize(n))),[]);
+});
+vm.runInContext(read('data/catalog-additions-110.js'),ctx);
+const patched=m.mergeAdditions(data,w.IRUNA_ADDITIONS_110);
+const b=w.IRUNA_ADDITIONS_110;
+test('110 recipes, forge stages and material references are unique and consistent',()=>{
+ const ids=new Map([...patched.items,...require('../data/db.json').data.items].map(i=>[i.アイテムID,i]));
+ assert.doesNotMatch(JSON.stringify(b),/https?:|ameblo/i);
+ const keys=new Set([...w.IRUNA_FORGE,...a.forge].map(r=>[r.place,r.from,r.to].join()));
+ assert.equal(b.forge.length,12);
+ for(const r of b.forge){
+  assert(r.npc&&r.cost>0&&ids.has(r.to)&&(!r.from||ids.has(r.from)),r.to);
+  const key=[r.place,r.from,r.to].join();assert(!keys.has(key));keys.add(key);
+  for(const [n,q,id] of r.materials)assert(q>0&&m.normalize(n.replace(/^◇/,''))===m.normalize(ids.get(id)?.名前.replace(/^◇/,'')),n);
+ }
+ assert.equal(patched.materialLinks.size,108);
+ for(const [id,linked] of patched.materialLinks)assert.equal(patched.materialLinks.get(linked),id);
+ assert.equal(patched.materialLinks.get('MAT000089'),'IW00000148');
+ assert.equal(b.recipes.length,18);
+ for(const r of b.recipes){
+  const s=m.defaults();for(const f of m.fields)s.levels[f]=285;
+  if(r.掲載分野){assert.equal(r.掲載分野.length,3);assert(!m.canCraft(r,s));continue;}
+  assert(m.canCraft(r,s));
+  if(r.生産種別==='強化'){
+    const others=Object.keys(m.requiredLevels(r));assert.equal(others.length,2);
+    s.levels[others[0]]=254;assert(!m.canCraft(r,s));
+  }else assert.equal(b.results.filter(x=>x.レシピID===r.レシピID).map(x=>x.完成個数).join(),'1,2,3');
+ }
+ assert.equal(patched.recipes.find(r=>r.レシピID==='REC000959').他必要Lv,'{"彫金":255,"錬金術":255}');
+});
+test('EP7 encounters preserve unknown slots, existing item IDs and unknown rates',()=>{
+ assert.equal(b.drops.length,40);
+ for(const r of b.monsters){
+   const d=patched.drops.filter(x=>x.モンスターID===r.モンスターID);
+   assert.equal(d.length,4);assert(d.every(x=>x['ドロップ率(%)']===''));
+   const known=d.map(x=>x.ドロップ枠).filter(Boolean);assert.equal(new Set(known).size,known.length);
+ }
+ assert.equal(patched.drops.filter(d=>d.モンスターID==='MONNOV25_PRIVATE'&&!d.ドロップ枠).length,2);
+ assert.equal(b.effects[0].値,30);
+ assert.equal(b.effects[0].能力ID,'STR');
+ assert(w.IrunaWikiData.isCatalogOnly(b.items.find(i=>i.名前==='ディアランサイス')));
 });

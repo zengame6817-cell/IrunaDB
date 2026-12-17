@@ -4,7 +4,7 @@ const ctx={window:{},URL};vm.createContext(ctx);
 for(const p of ['data/event-guides.js','data/event-loot.js','js/event-guides-model.js'])vm.runInContext(fs.readFileSync(p,'utf8'),ctx);
 const D=ctx.window.IRUNA_EVENT_GUIDES,M=ctx.IrunaEventGuidesModel;
 test('guides carry distinct ids, real story years, material quantities and scoped sources',()=>{
- assert.equal(D.guides.length,61);assert.equal(D.families.length,11);assert.equal(new Set(D.guides.map(g=>g.id)).size,61);
+ assert.equal(D.guides.length,67);assert.equal(D.families.length,11);assert.equal(new Set(D.guides.map(g=>g.id)).size,67);
  for(const g of D.guides){assert(D.families.includes(g.family));assert(g.year===null||(g.year>=2010&&g.year<=2026));assert(g.entry&&g.requirement&&g.unlock);assert(g.steps.length>=2);if (g.source) assert.equal(new URL(g.source).protocol,"https:");for(const x of g.items){assert(x.name);if(!x.archived)assert(Number.isInteger(x.qty)&&x.qty>0);}}
  const g=D.guides.find(g=>g.id==='hw-2020');assert.equal(g.items.length,4);assert.equal(g.items.find(x=>x.name==='ハロウィンかぼちゃ').qty,1);
  assert(D.guides.find(g=>g.id==='val-2024').requirement.includes('2019'));assert(D.guides.find(g=>g.id==='wd-2021').requirement.includes('バレンタイン'));
@@ -34,7 +34,7 @@ test('new view, deep link and offline shell are wired and controller parses',()=
 });
 
 test('loot links every item to a guide and preserves actual acquisition methods and requirements',()=>{
- const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,461);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
+ const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,501);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
  const sources=JSON.parse(fs.readFileSync('docs/event-loot-evidence-v3.0.98.json','utf8')).sources;
  for(const x of loot)assert(Object.hasOwn(sources,x.evidence),x.evidence);
  for(const x of loot){assert(D.families.includes(x.family));assert(x.name&&x.place&&x.target&&x.condition&&x.evidence);assert(['ドロップ','交換','抽選','クエスト報酬','クリア報酬'].includes(x.method));assert(x.guideIds.every(id=>D.guides.some(g=>g.id===id&&g.family===x.family)));}

@@ -6,7 +6,7 @@ window.IrunaWikiData = (() => {
   const updates=new Map(),evidence=new Map();
   const catalogOnly=new Set(data.items.filter(row=>row['計算対象']===false).map(row=>row['アイテムID']));
   const supplemental=[...(window.IRUNA_EQUIPMENT_3087||[]),...(window.IRUNA_EVENT_ITEMS_3088||[]),...(window.IRUNA_LATEST_ITEMS_3094||[]),...(window.IRUNA_UPDATE_20261125?.items||[])];
-  const isCatalogOnly=item=>!window.IrunaNovemberCalculation?.isSupported(item)&&(catalogOnly.has(item['アイテムID'])||supplemental.some(row=>row['アイテムID']===item['アイテムID']));
+  const isCatalogOnly=item=>(item.計算対象===false&&String(item.アイテムID).startsWith('ADD110_'))||!window.IrunaNovemberCalculation?.isSupported(item)&&(catalogOnly.has(item['アイテムID'])||supplemental.some(row=>row['アイテムID']===item['アイテムID']));
   const prefixes=new Map();
   for(const row of data.namePrefixes||[]){if(!row.id||prefixes.has(row.id)||!['◇','◆'].includes(row.prefix)||!row.url)throw new Error('クリスタ記号の照合が不正です');prefixes.set(row.id,row.prefix);}
   const itemName=item=>{

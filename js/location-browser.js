@@ -5,7 +5,7 @@ window.IrunaLocationsBrowser = (() => {
     const active=r=>r['有効']!==false&&String(r['有効']).toUpperCase()!=='FALSE';
     const items=new Map(data.items.map(r=>[r['アイテムID'],r])),monsters=new Map(data.monsters.filter(active).map(r=>[r['モンスターID'],r])),maps=new Map(data.maps.filter(active).map(r=>[r['マップID'],r]));
     const spawns=data.spawns.filter(active).filter(s=>monsters.has(s['モンスターID'])&&maps.has(s['マップID'])),drops=data.drops.filter(active).filter(d=>monsters.has(d['モンスターID']));
-    const forgeIds=new Set([...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[])].flatMap(row=>[row.from,row.to,...(row.materials||[]).map(m=>m[2])]).filter(Boolean));
+    const forgeIds=new Set([...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[])].flatMap(row=>[row.from,row.to,...(row.materials||[]).map(m=>m[2])]).filter(Boolean));
     const forgeLink=id=>forgeIds.has(id)?' '+button('data-forge-item',id,'鍛冶屋の作成・強化'):'';
     const name=id=>{const item=items.get(id);if(item?.分類==='レリック')return '□'+item.名前.replace(/^□/,'');return item?(window.IrunaWikiData?.itemName(item)||item['名前']):id;};
     const button=(attr,id,text)=>`<button type="button" class="catalog-link" ${attr}="${esc(id)}">${esc(text)}</button>`;
@@ -69,6 +69,12 @@ window.IrunaLocationsBrowser = (() => {
       } else if(route.kind==='item'){
         panel.innerHTML=`<p class="catalog-note">アイテムの入手先</p><h3>${button('data-item',route.id,name(route.id))}</h3>${forgeLink(route.id)}<p>登録済みのドロップ・購入先・生産レシピを表示しています。</p>`;
         window.IrunaEventLinks?.decorate(items.get(route.id),panel);
+        const linked=data.materialLinks?.get(route.id);
+        if(linked){
+          const row=document.createElement('p');
+          row.innerHTML='同名の登録 · '+button('data-item',linked,name(linked)+'（'+items.get(linked).分類+'）')+' '+button('data-drop-item',linked,'入手先を表示');
+          panel.appendChild(row);
+        }
       } else panel.replaceChildren();
     }
     function monsterDrops(id){
@@ -118,7 +124,7 @@ window.IrunaLocationsBrowser = (() => {
           <p>ドロップ枠：${esc(r['ドロップ枠']||'未確認')} · 確率：${r['ドロップ率(%)']===''?'未確認':esc(r['ドロップ率(%)'])+'%'}</p>
           ${rows.length>1?`<p class="catalog-note">${rows.length}件の資料を照合。同じ入手先として表示しています。</p>`:''}
           ${r['条件']?`<p class="catalog-note">${note(r['条件'])}</p>`:''}</article>`;
-      }).join('')||(route.kind==='item'&&panel.querySelector('[data-open-event-guide]')?'<p>上記の関連イベントをご確認ください。</p>':'<p class="catalog-empty">この条件に一致する入手先情報は未登録です。情報がないことは、ドロップしないことを意味しません。</p>');
+      }).join('')||(route.kind==='item'&&panel.querySelector('[data-open-event-guide], [data-drop-item]')?'<p>上記の関連情報をご確認ください。</p>':'<p class="catalog-empty">この条件に一致する入手先情報は未登録です。情報がないことは、ドロップしないことを意味しません。</p>');
       if(entries.length>visible){
         const pager=document.createElement('div');pager.className='catalog-pagination';
         const more=document.createElement('button');more.type='button';more.className='button button-secondary';more.dataset.moreLocations='';more.textContent=`次の${Math.min(50,entries.length-visible)}件を表示（残り ${entries.length-visible}件）`;
