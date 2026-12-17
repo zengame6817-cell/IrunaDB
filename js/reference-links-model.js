@@ -8,7 +8,7 @@
    for(const row of rows.filter(active)){const key=normalize(row[nameKey]);if(!key)continue;const entry={kind,id:row[idKey],name:row[nameKey],row};records.set(kind+'|'+entry.id,entry);if(!byName.has(key))byName.set(key,[]);if(!byName.get(key).some(e=>e.kind===kind&&e.id===entry.id))byName.get(key).push(entry);}
   }
   for(const key of byName.keys()){let node=trie;for(const char of key){if(!node.has(char))node.set(char,new Map());node=node.get(char);}node.key=key;}
-  function resolve(name,kinds=['item','monster','map']){return (byName.get(normalize(name))||[]).filter(e=>kinds.includes(e.kind));}
+  function resolve(name,kinds=['item','monster','map']){return (byName.get(normalize(root.IrunaItemSources?.stage(name)??name))||[]).filter(e=>kinds.includes(e.kind));}
   function mapped(text){let normalized='',starts=[],ends=[],offset=0;for(const char of text){const n=normalize(char);for(let j=0;j<n.length;j++){starts.push(offset);ends.push(offset+char.length);}normalized+=n;offset+=char.length;}return{normalized,starts,ends};}
   function tokens(value,kinds=['item','monster','map']){
    const text=String(value??''),{normalized:s,starts,ends}=mapped(text),out=[];let cursor=0;

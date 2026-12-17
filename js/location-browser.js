@@ -67,7 +67,7 @@ window.IrunaLocationsBrowser = (() => {
         panel.innerHTML=`<p class="catalog-note">マップ詳細</p><h3>${esc(mapName(map))}</h3>
           <h4>出現モンスター ${ids.length}件</h4><div class="location-monster-cards">${ids.map(id=>`<article class="catalog-card"><h3>${button('data-monster',id,monsters.get(id)['名前']+' '+lv(monsters.get(id)))}</h3><p>属性：${esc(monsters.get(id)['属性']||'未確認')}</p>${monsterDrops(id)}</article>`).join('')||'<p>出現モンスターは未登録です。</p>'}</div>`;
       } else if(route.kind==='item'){
-        panel.innerHTML=`<p class="catalog-note">アイテムの入手先</p><h3>${button('data-item',route.id,name(route.id))}</h3>${forgeLink(route.id)}<p>登録済みのドロップ・購入先・生産レシピを表示しています。</p>`;
+        panel.innerHTML=`<p class="catalog-note">アイテムの入手先</p><h3>${button('data-item',route.id,name(route.id))}</h3>${forgeLink(route.id)}<p>登録済みのドロップ・採掘・交換・購入先・生産レシピを表示しています。</p>`;
         window.IrunaEventLinks?.decorate(items.get(route.id),panel);
         const linked=data.materialLinks?.get(route.id);
         if(linked){
@@ -107,13 +107,18 @@ window.IrunaLocationsBrowser = (() => {
       if(route.kind==='map'||route.kind==='monster'){$('dropCount').textContent=`ドロップ${grouped.length}件`;$('dropList').replaceChildren();return;}
       const entries=grouped.map(rows=>({kind:'drop',row:rows[0],rows}));
       if(route.kind==='item'||(route.kind==='list'&&q&&!$('dropMonsterType').value&&!$('dropItemType').value&&!$('dropElement').value&&!$('dropMap').value)){
+        if(!symbol)for(const row of window.IrunaItemSources.manual){
+          if(items.has(row.id)&&(route.kind==='item'?related.has(row.id):normalize([name(row.id),row.method,row.place].join(' ')).includes(q)))
+            entries.push({kind:'source',row});
+        }
         const purchases=data.items.filter(r=>r['入手区分']==='購入'&&(route.kind==='item'?r['アイテムID']===route.id:normalize([r['名前'],r['入手先'],r['マップ']].join(' ')).includes(q)));
         entries.push(...purchases.map(row=>({kind:'purchase',row})));
-        const recipeIds=new Set(data.results.filter(active).filter(r=>route.kind==='item'?r['完成アイテムID']===route.id:normalize(name(r['完成アイテムID'])).includes(q)).map(r=>r['レシピID']));
+        const recipeIds=new Set(data.results.filter(active).filter(r=>route.kind==='item'?related.has(r['完成アイテムID']):normalize(name(r['完成アイテムID'])).includes(q)).map(r=>r['レシピID']));
         entries.push(...data.recipes.filter(active).filter(r=>recipeIds.has(r['レシピID'])).map(row=>({kind:'recipe',row})));
       }
       $('dropCount').textContent=`ドロップ${grouped.length}件 / 登録${drops.length}件${matching.length!==grouped.length?'（照合済みの同一入手先をまとめて表示）':''} · 入手先情報${entries.length}件中 ${Math.min(entries.length,visible)}件を表示`;
       $('dropList').innerHTML=entries.slice(0,visible).map(({kind,row:r,rows})=>{
+        if(kind==='source')return '<article class="catalog-card" data-location-card><h3>'+button('data-item',r.id,name(r.id))+'</h3><p>'+esc(r.method)+' · '+esc(r.place)+'</p></article>';
         if(kind==='purchase'){
           const map=data.maps.find(m=>m['マップ名']===r['マップ']&&active(m));
           return `<article class="catalog-card" data-location-card><h3>${button('data-item',r['アイテムID'],r['名前'])}</h3><p>購入：${esc(r['入手先'])} / ${map?button('data-map',map['マップID'],mapName(map)):esc(r['マップ']||'場所未登録')}</p><p class="catalog-note">価格・販売条件は未確認です。</p></article>`;
@@ -136,7 +141,7 @@ window.IrunaLocationsBrowser = (() => {
       const b=event.target.closest('[data-monster],[data-map],[data-location-back],[data-location-list]');if(!b)return;
       if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monster)navigate('monster',b.dataset.monster);else navigate('map',b.dataset.map,b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null);
     });
-    return {render,navigate,search,setEquipmentData(items,attributes){equipmentElements=elements.equipmentIndex(items,attributes);render();}};
+    return {render,navigate,search,setEquipmentData(rows,attributes){for(const item of rows)items.set(item.アイテムID,item);equipmentElements=elements.equipmentIndex(rows,attributes);render();}};
   }
   return {create};
 })();

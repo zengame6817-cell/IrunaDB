@@ -284,6 +284,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
 
   function getPickerTypeValue(item, isWeaponCategory) {
     if (isWeaponCategory) {
+      if (item.サブ分類==="刀") return "刀";
       return String(item["武器種"] || item["サブ分類"] || item["表示分類"] || item["分類"] || "").trim();
     }
     return String(item["サブ分類"] || item["表示分類"] || item["分類"] || "").trim();
@@ -485,7 +486,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     state.items.forEach(item => {
       const effectTexts = (context.effectsByItem.get(String(item["アイテムID"])) || []).map(effect => [context.statMap.get(String(effect["能力ID"]))?.["表示名"], effect["表示文"]].join(" ")).join(" ");
       const attributeName = context.attributeMap.get(String(item["属性ID"]))?.["属性名"] || "";
-      context.searchIndex.set(String(item["アイテムID"]), [item["名前"], item["分類"], item["表示分類"], item["サブ分類"], item["武器種"], attributeName, item["タグ概要"], item["説明文"], item["特殊性能"], effectTexts].map(normalizeSearchText).join(" "));
+      context.searchIndex.set(String(item["アイテムID"]), [item["名前"], item["分類"], item["表示分類"], item["サブ分類"], item["武器種"], attributeName, item["タグ概要"], item["説明文"], item["特殊性能"], item.reviewId, item.入手先, ...window.IrunaItemSources.list(item.アイテムID), effectTexts].map(normalizeSearchText).join(" ") + " " + item.oldName.toLowerCase().replace(/\s/g,""));
     });
   }
 
@@ -3972,7 +3973,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     const quickTokens = String(state.pickerFilters.quickTag || "")
       .split(/\s+/).map(normalizeSearchText).filter(Boolean);
 
-    const baseItems = state.items.filter(item => itemMatchesSlot(item, descriptor));
+    const baseItems = state.items.filter(item => window.IrunaItemSources.visible(item) && itemMatchesSlot(item, descriptor));
     const isWeaponCategory = descriptor.category === "武器";
     const isStarCategory = descriptor.category === "☆能力";
     const supportsAbility = PICKER_ABILITY_CATEGORIES.has(descriptor.category);
@@ -4039,6 +4040,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
         const basic = [
           !isBlank(item["基礎ATK"]) ? `ATK ${item["基礎ATK"]}` : "",
           !isBlank(item["基礎DEF"]) ? `DEF ${item["基礎DEF"]}` : "",
+          item.reviewId ? "照合中 "+item.reviewId : "",
           item["武器種"] ? String(item["武器種"]) : "",
           attributeName ? `${attributeName}属性` : "",
           Number(item["スロット数"]) > 0 ? `Slot ${item["スロット数"]}` : ""
@@ -4203,7 +4205,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   window.IrunaCatalogBridge = {
     show: setView,
     openItem(id) {
-      const item = context.itemsById.get(String(id));
+      const item = context.itemsById.get(window.IrunaItemSources.canonical(String(id)));
       if (!item) return false;
       modal.open(item, context); return true;
     }
@@ -4379,7 +4381,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
 
   function renderDatabase() {
     ui.renderTabs(state.activeCategory, category => { state.activeCategory = category; if(category !== "すべて")document.getElementById("databaseItemType").value=""; renderDatabase(); });
-    let filtered = ui.filterItems(state.items, state.activeCategory, state.searchQuery, context.searchIndex);
+    let filtered = ui.filterItems(state.items.filter(window.IrunaItemSources.visible), state.activeCategory, state.searchQuery, context.searchIndex);
     filtered = filtered.filter(item => {
       const itemType = document.getElementById("databaseItemType")?.value || "";
       if (itemType && window.IrunaItemFilters.kind(item) !== itemType) return false;
@@ -4416,7 +4418,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       }
       return String(a["名前"]||"").localeCompare(String(b["名前"]||""), "ja");
     });
-    const appliedIds = new Set(allSelectedIds().map(String));
+    const appliedIds = new Set(allSelectedIds().map(id=>window.IrunaItemSources.canonical(String(id))));
     ui.renderItems(filtered, context, item => modal.open(item, context), state.favorites, toggleFavorite, appliedIds);
   }
 
@@ -4462,6 +4464,8 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       state.conditions = [...state.conditions, ...corrections.conditions.filter(condition => !conditionIds.has(condition["条件ID"]))];
     }
     mergeJobMaster();
+    state.items = window.IrunaItemSources.prepare(state.items);
+    state.favorites = new Set([...state.favorites].map(window.IrunaItemSources.canonical));
     buildIndexes();
     window.IrunaItemFilters.setContext(context);
     window.IrunaCatalog?.setEquipmentData(state.items,state.attributes);

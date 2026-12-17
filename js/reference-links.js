@@ -25,7 +25,7 @@
  function setEquipmentData(rows){
   if(!catalogData)return;
   const items=new Map([...catalogData.items,...rows].map(row=>[row['アイテムID'],row]));
-  const named=[...items.values()].map(item=>item.分類==='レリック'&&!item.名前.startsWith('□')?{...item,名前:'□'+item.名前}:item);
+  const named=[...items.values()].filter(window.IrunaItemSources.visible).map(item=>item.分類==='レリック'&&!item.名前.startsWith('□')?{...item,名前:'□'+item.名前}:item);
   engine=M.create({...catalogData,items:named});
  }
  function choose(name,kinds,label){

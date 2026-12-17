@@ -2,7 +2,7 @@
 (() => {
   const fields = ["鍛冶", "木工", "裁縫", "彫金", "錬金術", "調理"];
   const key = "irunadb.craft.user.v1";
-  const normalize = value => String(value ?? "").normalize("NFKC").toLowerCase().replace(/\s/g, "");
+  const normalize = value => (globalThis.IrunaItemSources?.stage(value) ?? String(value ?? "")).normalize("NFKC").toLowerCase().replace(/\s/g, "");
   function validate(data) {
     if (data?.schemaVersion !== 1) throw new Error("生産データの形式が未対応です");
     const ids = {};

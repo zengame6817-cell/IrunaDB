@@ -3,7 +3,7 @@ window.IrunaUtils = (() => {
   function escapeHtml(value) {
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
   }
-  function normalizeSearchText(value) { return String(value ?? "").toLowerCase().replace(/\s+/g, ""); }
+  function normalizeSearchText(value) { return (globalThis.IrunaItemSources?.stage(value) ?? String(value ?? "")).toLowerCase().replace(/\s+/g, ""); }
   function isBlank(value) { return value === "" || value === null || value === undefined; }
   function isPublicSourceUrl(value) {
     try {

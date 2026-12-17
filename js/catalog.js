@@ -18,6 +18,12 @@
     if (!data) { $("craftList").textContent = $("dropList").textContent = `データを読み込めませんでした：${e.message}`; return; }
     message(`保存設定を読み込めませんでした。元データは保持しています：${e.message}`);
   }
+  const sources=window.IrunaItemSources;
+  data.items=data.items.map(sources.display);
+  data.itemAliases=[...(data.itemAliases||[])];
+  for(const [aliasId,canonicalId] of Object.entries(sources.aliases)) {
+    if(!data.itemAliases.some(a=>a.aliasId===aliasId))data.itemAliases.push({aliasId,canonicalId});
+  }
   const items = new Map(data.items.map(r => [r["アイテムID"],r]));
   const monsters = new Map(data.monsters.map(r => [r["モンスターID"],r]));
   const maps = new Map(data.maps.map(r => [r["マップID"],r]));
@@ -140,8 +146,9 @@
   });
   $("dropSearch").addEventListener("input",()=>locations.search());
   const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[])];
+  sources.index(data,forgeRows);
   let forgeItems=items, forgeTarget="", forgeLimit=30;
-  const forgeRelated=(row,id)=>row.from===id||row.to===id||(row.materials||[]).some(m=>m[2]===id);
+  const forgeRelated=(row,id)=>sources.same(row.from,id)||sources.same(row.to,id)||(row.materials||[]).some(m=>sources.same(m[2],id));
   $("forgeTown").append(...[...new Set(forgeRows.map(row=>row.place))].map(place=>new Option(place,place)));
   const forgeName=id=>forgeItems.get(id)?.["名前"]||id;
   const forgeItem=id=>button("data-item",id,forgeName(id));
@@ -187,13 +194,19 @@
   window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
     window.IrunaEventLinks?.decorate(item,$("modalEffectArea"));
     const id=item["アイテムID"], linked=data.materialLinks?.get(id);
-    const uses=data.materials.filter(m => active(m) && m["素材アイテムID"]===id);
-    const outputs=data.results.filter(m => active(m) && m["完成アイテムID"]===id);
+    const uses=data.materials.filter(m => active(m) && sources.same(m["素材アイテムID"],id));
+    const outputs=data.results.filter(m => active(m) && sources.same(m["完成アイテムID"],id));
     const wiki=window.IrunaWikiData?.evidence.get(id);
     const forge=forgeRows.filter(row=>forgeRelated(row,id));
-    if(!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
+    const lines=sources.list(id);
+    if(item.reviewId){
+      const note=document.createElement("p");
+      note.textContent="強化段階・性能を照合中（"+item.reviewId+"）。未確認のため統合を保留しています。";
+      $("modalEffectArea").appendChild(note);
+    }
+    if(!lines.length&&!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
     const panel=document.createElement("section");panel.className="catalog-modal-links";
-    panel.innerHTML=`<h3>入手先・生産</h3>${button("data-drop-item",id,"入手先を調べる")}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;
+    panel.innerHTML=`<h3>入手先・生産</h3>${lines.length>1||lines.length&&!item.入手先?.startsWith(lines[0])?"<ul>"+lines.map(l=>"<li>"+publicNote(l)+"</li>").join("")+"</ul>":""}${items.has(id)||sources.manual.some(r=>sources.same(r.id,id))?button("data-drop-item",id,"入手先を調べる"):""}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;
     if(linked){
       const relation=document.createElement("p");
       relation.innerHTML="同名の登録を参照 · "+button("data-item",linked,name(linked)+"（"+items.get(linked).分類+"）")+" "+button("data-drop-item",linked,"入手先");
