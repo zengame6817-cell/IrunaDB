@@ -608,6 +608,9 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       }
       if(String(skill["選択方式"]||"")==="AUTO") state.selectedSkills.add(skillId);
     });
+    const pets=groupPetSkills(context.petSkills);
+    context.petGroups=pets.groups;
+    context.petAliases=pets.aliases;
     data.effects.forEach(effect => { const sid=String(effect["スキルID"]||""); if(!context.skillEffectsBySkill.has(sid)) context.skillEffectsBySkill.set(sid,[]); context.skillEffectsBySkill.get(sid).push(effect); });
     data.conditions.forEach(cond => { const gid=String(cond["条件グループID"]||""); if(!context.skillConditionMap.has(gid)) context.skillConditionMap.set(gid,[]); context.skillConditionMap.get(gid).push(cond); });
   }
@@ -709,30 +712,22 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   }
 
 
-  function renderPetSkills() {
-    if (!petSkillSelections) return;
-    const allRows = [...(context.petSkills || [])].sort((x, y) => Number(x["表示順"] || 999) - Number(y["表示順"] || 999));
-    if (!allRows.length) {
-      petSkillSelections.innerHTML = '<div class="state-card">ペットスキルDBがまだ公開データへ反映されていません。</div>';
-      if (petSkillModalList) petSkillModalList.innerHTML = '<div class="state-card">ペットスキルDBがまだ公開データへ反映されていません。</div>';
-      if (petSkillCount) petSkillCount.textContent = '0 / 18匹';
-      if (petSkillModalCount) petSkillModalCount.textContent = '0 / 18匹';
-      return;
+  // Each job carries a copy of the same pet choices. Keep the original IDs for saved builds.
+  function groupPetSkills(skills) {
+    const choices = new Map(), groups = new Map(), aliases = new Map();
+    for(const row of [...skills].sort((a,b)=>Number(a.表示順)-Number(b.表示順))){
+      const name = row.スキル名, key = JSON.stringify([name,row.選択肢名,row.カテゴリ,row.選択方式]);
+      if(!choices.has(key)){
+        choices.set(key,row);
+        if(!groups.has(name)) groups.set(name,[]);
+        groups.get(name).push(row);
+      }
+      aliases.set(String(row.スキルID),String(choices.get(key).スキルID));
     }
-    const unique = new Map();
-    allRows.forEach(row => {
-      const key = [row["スキル名"], row["選択肢名"], row["カテゴリ"], row["選択方式"]].map(v => String(v || "")).join("|");
-      if (!unique.has(key)) unique.set(key, row);
-    });
-    const byName = new Map();
-    [...unique.values()].forEach(row => {
-      const name = String(row["スキル名"] || row["選択肢名"] || row["スキルID"] || "ペットスキル");
-      if (!byName.has(name)) byName.set(name, []);
-      byName.get(name).push(row);
-    });
-    const selectedRow = rows => rows.find(row => state.selectedSkills.has(String(row["スキルID"] || "")));
-    const defaultRow = rows => rows.find(row => String(row["初期選択"] || "").toUpperCase() === "TRUE") || rows[0];
-    const countFor = row => {
+    return {groups,aliases};
+  }
+
+  function petCountFor(row) {
       if (!row) return 0;
       const label = String(row["選択肢名"] || "");
       const m = label.match(/(\d+)\s*匹/);
@@ -740,8 +735,22 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       const lv = Number(row["適用Lv"] || label.match(/Lv\s*(\d+)/i)?.[1] || 1);
       const noBenefit = /エスケープ|ハイドアタック|ハイサイクル|バトンタッチ|撒き餌|銭投げ/.test(String(row["スキル名"] || ""));
       return noBenefit ? 1 : Math.max(1, Math.min(3, lv || 1));
-    };
-    const currentCount = () => [...byName.values()].reduce((sum, rows) => sum + countFor(selectedRow(rows)), 0);
+    }
+
+  function renderPetSkills() {
+    if (!petSkillSelections) return;
+    const allRows = context.petSkills || [];
+    if (!allRows.length) {
+      petSkillSelections.innerHTML = '<div class="state-card">ペットスキルDBがまだ公開データへ反映されていません。</div>';
+      if (petSkillModalList) petSkillModalList.innerHTML = '<div class="state-card">ペットスキルDBがまだ公開データへ反映されていません。</div>';
+      if (petSkillCount) petSkillCount.textContent = '0 / 18匹';
+      if (petSkillModalCount) petSkillModalCount.textContent = '0 / 18匹';
+      return;
+    }
+    const byName = context.petGroups;
+    const selectedRow = rows => rows.find(row => [...state.selectedSkills].some(id=>(context.petAliases.get(id)||id)===row.スキルID));
+    const defaultRow = rows => rows.find(row => String(row["初期選択"] || "").toUpperCase() === "TRUE") || rows[0];
+    const currentCount = () => [...byName.values()].reduce((sum,rows)=>sum+petCountFor(selectedRow(rows)),0);
     const total = currentCount();
     if (petSkillCount) petSkillCount.textContent = `${total} / 18匹`;
     if (petSkillModalCount) petSkillModalCount.textContent = `${total} / 18匹`;
@@ -758,8 +767,11 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     if (petSkillModalList) {
       petSkillModalList.innerHTML = [...byName].map(([name, rows]) => cardFor(name, rows)).join("");
       const rowsFor = encoded => byName.get(decodeURIComponent(String(encoded || ""))) || [];
-      const clearRows = rows => rows.forEach(row => state.selectedSkills.delete(String(row["スキルID"] || "")));
-      const finish = () => { renderPetSkills(); renderTotals(); renderScreenshotSummary(); syncUrl(false); };
+      const clearRows = rows => {
+        const ids=new Set(rows.map(row=>row.スキルID));
+        for(const id of state.selectedSkills)if(ids.has(context.petAliases.get(id)||id))state.selectedSkills.delete(id);
+      };
+      const finish = () => { renderPetSkills(); renderTotals(); syncUrl(false); };
       petSkillModalList.querySelectorAll('[data-pet-toggle]').forEach(input => input.addEventListener('change', () => {
         const rows = rowsFor(input.dataset.petToggle); clearRows(rows);
         if (input.checked) { const select = petSkillModalList.querySelector(`[data-pet-choice="${CSS.escape(String(input.dataset.petToggle || ""))}"]`); const id = String(select?.value || defaultRow(rows)?.["スキルID"] || ""); if (id) state.selectedSkills.add(id); if (currentCount() > 18) { state.selectedSkills.delete(id); alert("ペットは最大18匹までです。"); } }
@@ -838,6 +850,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       SLv: Number(selectedLevel?.[1] || skill["最大Lv"] || 1),
       DEX_BEFORE: state.status.dex, 武器精錬値: refinement, REFINEMENT: refinement, REFINE: refinement
     };
+    if(skill.カテゴリ==="ペットスキル")vars.LV=vars.Lv;
     return evaluateSimpleStatusExpression(formula, vars);
   }
 
@@ -849,45 +862,64 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       for (let i = selected.length - 1; i >= 0; i--) if (selected[i]["カテゴリ"] !== "パッシブ") selected.splice(i, 1);
     }
     const rows=[]; const text=[];
-    selected.forEach(skill=>(context.skillEffectsBySkill.get(String(skill["スキルID"]))||[]).forEach(effect=>{
-      if(String(effect["ビルド反映"]??"TRUE").toUpperCase()==="FALSE")return;
-      // v3.0.49: 1つのスキルIDにLv別効果が複数ある場合、選択Lvだけを反映。
-      const choiceText = String(skill["選択肢名"] || "");
-      const choiceMatch = choiceText.match(/Lv\s*(\d+)/i);
-      const selectedLv = choiceMatch ? Number(choiceMatch[1]) : Number(skill["最大Lv"] || 0);
-      const effectLv = Number(effect["適用Lv"] || 0);
-      if (effectLv > 0 && selectedLv > 0 && effectLv !== selectedLv) return;
-      if(!skillEffectConditionsPass(effect)) { if(effect["表示文"]) text.push(`条件付き：${String(effect["表示文"])}`); return; }
-      const statId=String(effect["能力ID"]||""); const unit=String(effect["単位"]||"");
-      // v2.9.15: 空欄/null を Number() に通すと 0 になり、計算式が実行されない不具合を修正。
-      // 「値」が実際に入力されている場合だけ固定値として扱い、空欄なら数式を評価する。
-      const rawValue = effect["値"];
-      const hasFixedValue = rawValue !== null && rawValue !== undefined && String(rawValue).trim() !== "";
-      let value = hasFixedValue ? Number(rawValue) : NaN;
-      if(!Number.isFinite(value)&&effect["数式"]) {
-        value=evaluateSkillFormula(effect["数式"],skill);
-        // v3.0.49: 計算式の結果は原則小数点以下切り捨て。
-        // ディレイ・詠唱・時間系は小数を保持する。
-        const keepDecimal = String(unit).trim() === "秒" || /ディレイ|詠唱時間|時間/.test(String(statId));
-        if (Number.isFinite(value) && !keepDecimal) value = Math.floor(value + 1e-9);
+    if(mode!=="equipment" && context.petGroups){
+      const ids=new Set([...state.selectedSkills].map(id=>context.petAliases.get(id)||id));
+      const pets=[];
+      for(const choices of context.petGroups.values()){
+        const pet=choices.find(row=>ids.has(String(row.スキルID)));
+        if(pet)pets.push(pet);
       }
-      if(statId&&Number.isFinite(value)) rows.push({
-        statId, unit, value, source: 'skill',
-        sourceName: String(skill["スキル名"] || skill["選択肢名"] || "スキル"),
-        sourceLabel: (() => {
-          if (String(skill["スキル名"] || "") === "シェルブレイク" && statId === "シェルブレイク率") {
-            const group = String(effect["条件グループID"] || "");
-            if (group === "爪装備") return "爪装備時";
-            if (group === "マーシャルアーツ発動中") return "マーシャルアーツ中";
-            return "基礎効果";
-          }
-          return `スキル：${String(skill["選択肢名"] || skill["スキル名"] || "スキル")}`;
-        })(),
-        conditionText: (context.skillConditionMap?.get(String(effect["条件グループID"] || "")) || []).map(row => row["表示文"]).filter(Boolean).join(" ＆ "),
-        effectText: String(effect["表示文"] || "")
-      }); else if(effect["表示文"]) text.push(String(effect["表示文"]));
-    }));
-    selected.forEach(skill=>{if(skill["特殊効果"])text.push(`${skill["選択肢名"]||skill["スキル名"]}: ${skill["特殊効果"]}`)});
+      if(pets.reduce((n,row)=>n+petCountFor(row),0)>18)text.push("未計算：ペットの合計が18匹を超えています。");
+      else selected.push(...pets.filter(row=>mode!=="passive"||["ステータス重複加算","パッシブ"].includes(row.特殊効果)));
+    }
+    selected.forEach(skill=>{
+      const pet=skill.カテゴリ==="ペットスキル";
+      const effects=context.skillEffectsBySkill.get(String(skill.スキルID))||[];
+      if(pet && (!effects.length || skill.検証状態==="未検証" || effects.some(e=>e.検証状態==="未検証") || !effects.some(e=>String(e.ビルド反映).toUpperCase()==="TRUE"))){
+        text.push("未計算：ペット "+skill.スキル名+" "+skill.選択肢名+"（数値効果未登録・未検証）");
+        return;
+      }
+      effects.forEach(effect=>{
+        if(String(effect["ビルド反映"]??"TRUE").toUpperCase()==="FALSE")return;
+        // v3.0.49: 1つのスキルIDにLv別効果が複数ある場合、選択Lvだけを反映。
+        const choiceText = String(skill["選択肢名"] || "");
+        const choiceMatch = choiceText.match(/Lv\s*(\d+)/i) || (pet && choiceText.match(/(\d+)匹/));
+        const selectedLv = choiceMatch ? Number(choiceMatch[1]) : Number(skill["最大Lv"] || 0);
+        const effectLv = Number(effect["適用Lv"] || 0);
+        if (effectLv > 0 && selectedLv > 0 && effectLv !== selectedLv) return;
+        if(!skillEffectConditionsPass(effect)) { if(effect["表示文"]) text.push(`条件付き：${String(effect["表示文"])}`); return; }
+        const statId=String(effect["能力ID"]||""); const unit=String(effect["単位"]||"");
+        // v2.9.15: 空欄/null を Number() に通すと 0 になり、計算式が実行されない不具合を修正。
+        // 「値」が実際に入力されている場合だけ固定値として扱い、空欄なら数式を評価する。
+        const rawValue = effect["値"];
+        const hasFixedValue = rawValue !== null && rawValue !== undefined && String(rawValue).trim() !== "";
+        let value = hasFixedValue ? Number(rawValue) : NaN;
+        if(!Number.isFinite(value)&&effect["数式"]) {
+          value=evaluateSkillFormula(effect["数式"],skill);
+          // v3.0.49: 計算式の結果は原則小数点以下切り捨て。
+          // ディレイ・詠唱・時間系は小数を保持する。
+          const keepDecimal = String(unit).trim() === "秒" || /ディレイ|詠唱時間|時間/.test(String(statId));
+          if (Number.isFinite(value) && !keepDecimal) value = Math.floor(value + 1e-9);
+        }
+        if(statId&&Number.isFinite(value)) rows.push({
+          statId, unit, value, source: pet?'pet':'skill',
+          sourceName: String(skill["スキル名"] || skill["選択肢名"] || "スキル"),
+          sourceLabel: (() => {
+            if(pet)return "ペット："+choiceText;
+            if (String(skill["スキル名"] || "") === "シェルブレイク" && statId === "シェルブレイク率") {
+              const group = String(effect["条件グループID"] || "");
+              if (group === "爪装備") return "爪装備時";
+              if (group === "マーシャルアーツ発動中") return "マーシャルアーツ中";
+              return "基礎効果";
+            }
+            return `スキル：${String(skill["選択肢名"] || skill["スキル名"] || "スキル")}`;
+          })(),
+          conditionText: (context.skillConditionMap?.get(String(effect["条件グループID"] || "")) || []).map(row => row["表示文"]).filter(Boolean).join(" ＆ "),
+          effectText: String(effect["表示文"] || "")
+        }); else if(effect["表示文"]) text.push((pet?"未計算：ペット "+skill.スキル名+" ":"")+String(effect["表示文"]));
+      });
+    });
+    selected.forEach(skill=>{if(skill.カテゴリ!=="ペットスキル" && skill["特殊効果"])text.push(`${skill["選択肢名"]||skill["スキル名"]}: ${skill["特殊効果"]}`)});
     return {selected,rows,text};
   }
 
@@ -3311,6 +3343,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       .replace(/[\s　]+/g, "")
       .replace(/－/g, "-");
     const aliases = {
+      "回復アイテム": "アイテム回復",
       "オートスキル": "オートスキル発動率",
       "オートスキル発": "オートスキル発動率",
       "オートスキル発動": "オートスキル発動率",
@@ -3474,10 +3507,10 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     const skillData = collectSelectedSkillEffects(mode);
     skillData.rows.forEach(row => {
       addNumeric(row.statId, row.unit, row.value, {
-        id: "skill",
+        id: row.source,
         name: row.sourceName || "スキル",
         label: row.sourceLabel || `スキル：${row.sourceName || "スキル"}`,
-        kind: "スキル",
+        kind: row.source==="pet"?"ペット":"スキル",
         value: row.value,
         unit: row.unit,
         conditionText: row.conditionText || "",
@@ -3734,7 +3767,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     return id ? String(context.itemsById.get(String(id))?.["名前"] || "") : "";
   }
 
-  function renderScreenshotSummary(totalData = collectTotalData()) {
+  function renderScreenshotSummary(totalData = collectTotalData(document.getElementById("totalMode").value)) {
     if (!screenshotSummaryBody) return;
     const jobName = state.status.jobId
       ? String(context.jobMap.get(String(state.status.jobId))?.["職業名"] || "未選択")
@@ -3782,7 +3815,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       const name=String(skill["スキル名"] || skill["選択肢名"] || skill["スキルID"] || "スキル").trim();
       const choice=String(skill["選択肢名"] || skill["適用Lv"] || skill["最大Lv"] || "").trim();
       if(!choice || choice===name) return name;
-      return `${name} ${choice}`;
+      return (skill.カテゴリ==="ペットスキル"?"ペット ":"")+`${name} ${choice}`;
     }).filter(Boolean);
 
     const totalRows = totalData.rows.filter(row => Number(row.value) !== 0).map(row => {
