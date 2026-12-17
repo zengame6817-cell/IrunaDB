@@ -1,5 +1,16 @@
 "use strict";
 window.IRUNA_EVENT_LOOT = [
+  {"id":"MON_XM26_K-XM26_STONE","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"キョップLv.410","condition":"対象のモンスターを討伐","name":"かまどの石材","evidence":"xm2026","slots":[1],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_K-XM26_FLOUR","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"キョップLv.410","condition":"対象のモンスターを討伐","name":"ふわふわ小麦粉","evidence":"xm2026","slots":[2],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_K-XM26_BREAD","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"キョップLv.410","condition":"対象のモンスターを討伐","name":"ジンジャーブレッド","evidence":"xm2026","slots":[3],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_K-XM26_CAP","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"キョップLv.410","condition":"対象のモンスターを討伐","name":"キョップキャップ","evidence":"xm2026","slots":[4],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_R-XM26_WOOD","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"リースバリLv.410","condition":"対象のモンスターを討伐","name":"工房特注の薪","evidence":"xm2026","slots":[1],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_R-XM26_SUGAR","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"リースバリLv.410","condition":"対象のモンスターを討伐","name":"さらさらシュガー","evidence":"xm2026","slots":[2],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_R-XM26_BREAD","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"リースバリLv.410","condition":"対象のモンスターを討伐","name":"ジンジャーブレッド","evidence":"xm2026","slots":[3],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_R-XM26_GINGER","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房","target":"リースバリLv.410","condition":"対象のモンスターを討伐","name":"くわえジンジャー","evidence":"xm2026","slots":[4],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_G-XM26_TICKET","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房・検品室","target":"ジンジャーマンLv.430","condition":"対象のモンスターを討伐","name":"工房のチケット","evidence":"xm2026","slots":[1,2],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_G-XM26_AL","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房・検品室","target":"ジンジャーマンLv.430","condition":"対象のモンスターを討伐","name":"▲ジンジャーマン","evidence":"xm2026","slots":[3],"slotEvidence":"xm2026"},
+  {"id":"MON_XM26_G-XM26_ROD","family":"クリスマス","guideIds":["xm-2026"],"method":"ドロップ","place":"ジンジャーブレッド工房・検品室","target":"ジンジャーマンLv.430","condition":"対象のモンスターを討伐","name":"ジンジャーロッド","evidence":"xm2026","slots":[4],"slotEvidence":"xm2026"},
   {
     "id": "event-loot-001",
     "family": "ハロウィン",

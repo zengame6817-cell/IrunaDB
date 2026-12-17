@@ -4,7 +4,7 @@ const ctx={window:{},URL};vm.createContext(ctx);
 for(const p of ['data/event-guides.js','data/event-loot.js','js/event-guides-model.js'])vm.runInContext(fs.readFileSync(p,'utf8'),ctx);
 const D=ctx.window.IRUNA_EVENT_GUIDES,M=ctx.IrunaEventGuidesModel;
 test('guides carry distinct ids, real story years, material quantities and scoped sources',()=>{
- assert.equal(D.guides.length,59);assert.equal(D.families.length,10);assert.equal(new Set(D.guides.map(g=>g.id)).size,59);
+ assert.equal(D.guides.length,60);assert.equal(D.families.length,10);assert.equal(new Set(D.guides.map(g=>g.id)).size,60);
  for(const g of D.guides){assert(D.families.includes(g.family));assert(g.year===null||(g.year>=2010&&g.year<=2026));assert(g.entry&&g.requirement&&g.unlock);assert(g.steps.length>=2);if (g.source) assert.equal(new URL(g.source).protocol,"https:");for(const x of g.items){assert(x.name);if(!x.archived)assert(Number.isInteger(x.qty)&&x.qty>0);}}
  const g=D.guides.find(g=>g.id==='hw-2020');assert.equal(g.items.length,4);assert.equal(g.items.find(x=>x.name==='ハロウィンかぼちゃ').qty,1);
  assert(D.guides.find(g=>g.id==='val-2024').requirement.includes('2019'));assert(D.guides.find(g=>g.id==='wd-2021').requirement.includes('バレンタイン'));
@@ -34,7 +34,7 @@ test('new view, deep link and offline shell are wired and controller parses',()=
 });
 
 test('loot links every item to a guide and preserves actual acquisition methods and requirements',()=>{
- const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,440);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
+ const loot=ctx.window.IRUNA_EVENT_LOOT;assert.equal(loot.length,451);assert.equal(new Set(loot.map(x=>x.id)).size,loot.length);
  const sources=JSON.parse(fs.readFileSync('docs/event-loot-evidence-v3.0.98.json','utf8')).sources;
  for(const x of loot)assert(Object.hasOwn(sources,x.evidence),x.evidence);
  for(const x of loot){assert(D.families.includes(x.family));assert(x.name&&x.place&&x.target&&x.condition&&x.evidence);assert(['ドロップ','交換','抽選','クエスト報酬'].includes(x.method));assert(x.guideIds.every(id=>D.guides.some(g=>g.id===id&&g.family===x.family)));}
@@ -63,7 +63,7 @@ test('old check ids and material order survive expansion and latest prerequisite
 });
 
 test('archive years and seasonal calendar links match the existing guides',()=>{
- assert.deepEqual(Array.from(M.years(D.guides.filter(g=>g.family==='クリスマス'))),[2025,2024,2023,2022,2021,2020,2019,2018,2016,2015,2014,2013,2012,2010]);
+ assert.deepEqual(Array.from(M.years(D.guides.filter(g=>g.family==='クリスマス'))),[2026,2025,2024,2023,2022,2021,2020,2019,2018,2016,2015,2014,2013,2012,2010]);
  assert.equal(M.seasonalFamily('新クリスマスイベント'), 'クリスマス');
  assert.equal(M.seasonalFamily('精錬キャンペーン'), '');
 });
@@ -117,4 +117,35 @@ test('Christmas rerun guide preserves collection and encounter details with no s
  assert.deepEqual(slots('スリジLv.420'),['雷嵐の欠片','雷嵐の欠片','◇スリジ','スリジマチェテ']);
  assert.deepEqual(slots('フローズLv.420'),['氷嵐の欠片','氷嵐の欠片','▲フローズ','霜毛のお守り']);
  for (const path of ['data/event-guides.js','data/event-loot.js']) assert.doesNotMatch(fs.readFileSync(path,'utf8'),/https?:/i);
+});
+
+test('Christmas 2026 catalog agrees with all guide slots and has only deterministic build effects',()=>{
+ const c={window:{}};vm.createContext(c);
+ for(const file of ['data/catalog.js','data/locations.js','data/christmas-2026.js','js/catalog-model.js']){
+   const src=fs.readFileSync(file,'utf8');
+   if(file.includes('christmas'))assert.doesNotMatch(src,/https?:|ameblo/i);
+   vm.runInContext(src,c);
+ }
+ const w=c.window,model=w.IrunaCatalogModel;
+ const db=model.validate(model.mergeLocations(w.IRUNA_CATALOG_DATA,w.IRUNA_LOCATION_DATA));
+ const items=db.items.filter(i=>i.アイテムID.startsWith('XM26_'));
+ assert.equal(items.length,14);
+ assert.equal(items.filter(i=>i.計算対象).length,5);
+ const groups=M.dropGroups(ctx.window.IRUNA_EVENT_LOOT,'xm-2026');
+ assert.equal(groups.length,3);
+ for(const group of groups){
+   const m=db.monsters.find(x=>x.名前+'Lv.'+x.Lv下限===group.target);
+   const drops=db.drops.filter(d=>d.モンスターID===m.モンスターID);
+   assert.equal(drops.length,4);
+   for(const d of drops){
+     const i=items.find(x=>x.アイテムID===d.アイテムID);
+     assert.equal(M.dropSlots(group.drops).slots[d.ドロップ枠-1].name,(i.分類==='アルクリスタ'?'▲':'')+i.名前);
+     assert.equal(d['ドロップ率(%)'],'');
+   }
+ }
+ const effects=w.IRUNA_XMAS_2026_EFFECTS;
+ assert.equal(new Set(effects.map(e=>e.効果ID)).size,16);
+ assert.equal(effects.length,16);
+ assert.deepEqual(Array.from(effects.filter(e=>e.アイテムID==='XM26_GINGER'),e=>[e.能力ID,e.値]),[['INT',10],['AGI',10],['DEX',10]]);
+ assert.equal(effects.filter(e=>e.能力ID==='異常耐性').reduce((s,e)=>s+e.値,0),50);
 });

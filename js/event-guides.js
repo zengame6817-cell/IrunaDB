@@ -42,7 +42,7 @@
       .map(node=>node.closest('[data-guide]').dataset.guide + ':' + node.querySelector('summary').textContent + ':' + node.querySelector('p').textContent));
     const seasonNotice = el('eventSeasonNotice');
     seasonNotice.hidden = state.family !== 'クリスマス';
-    seasonNotice.textContent = '2026年の復刻は12月1日 0:00〜2027年1月6日 13:59。12月16日追加予定の新クリスマスイベントは攻略未掲載です。';
+    seasonNotice.textContent = '2026年の復刻は12月1日 0:00〜2027年1月6日 13:59。12月16日追加の「クリスマスの主役たるは」は2021年編クリアで参加できます。';
     const available = model.years(familyRows());
     if (state.year && state.year!==previousYears && !available.includes(Number(state.year))) state.year='';
     el('eventGuideYear').innerHTML='<option value="">すべての年</option><option value="past">2025年まで</option>'+
