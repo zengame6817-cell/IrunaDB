@@ -7,6 +7,9 @@
   try {
     data = model.validate(model.mergeLocations(window.IRUNA_CATALOG_DATA,window.IRUNA_LOCATION_DATA));
     if(window.IrunaWikiData)data=window.IrunaWikiData.mergeCatalog(data);
+    // Resolve references after merging the base and supplemental item tables.
+    const additions=window.IRUNA_ADDITIONS_109;
+    if (additions) data=model.mergeAdditions(data,additions);
     data=window.IrunaMonsterAttributes.apply(data);
     const saved = localStorage.getItem(model.key);
     if (saved !== null) { env.validateValue(model.key,saved); settings = JSON.parse(saved); }
@@ -135,7 +138,7 @@
     $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=false;$("craftSort").value="levelAsc";renderCraft();
   });
   $("dropSearch").addEventListener("input",()=>locations.search());
-  const forgeRows=window.IRUNA_FORGE||[];
+  const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[])];
   let forgeItems=items, forgeTarget="", forgeLimit=30;
   const forgeRelated=(row,id)=>row.from===id||row.to===id||(row.materials||[]).some(m=>m[2]===id);
   $("forgeTown").append(...[...new Set(forgeRows.map(row=>row.place))].map(place=>new Option(place,place)));
@@ -181,10 +184,11 @@
   });
   renderForge();
   window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
+    window.IrunaEventLinks?.decorate(item,$("modalEffectArea"));
     const id=item["アイテムID"], uses=data.materials.filter(m => active(m) && m["素材アイテムID"]===id);
     const outputs=data.results.filter(m => active(m) && m["完成アイテムID"]===id);
     const wiki=window.IrunaWikiData?.evidence.get(id);
-    const forge=forgeRows.filter(row=>row.from===id||row.to===id);
+    const forge=forgeRows.filter(row=>forgeRelated(row,id));
     if(!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
     const panel=document.createElement("section");panel.className="catalog-modal-links";
     panel.innerHTML=`<h3>入手先・生産</h3>${button("data-drop-item",id,"入手先を調べる")}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;

@@ -83,7 +83,32 @@
     if (index < 0 || target < 0 || target >= next.length) return next;
     [next[index],next[target]] = [next[target],next[index]]; return next;
   }
-  const api = {fields,key,normalize,validate,mergeLocations,defaults,requiredLevels,canCraft,moveFavorite,relatedItemIds,groupDrops};
+  function mergeAdditions(data, additions) {
+    const next={...data};
+    for(const table of ["items","recipes","materials","results","maps","monsters","spawns","drops"]) {
+      next[table]=[...data[table],...additions[table]];
+    }
+    for(const [table,id,patches] of [
+      ["recipes","レシピID",additions.recipeUpdates],
+      ["monsters","モンスターID",additions.monsterUpdates],
+      ["drops","ドロップID",additions.slotUpdates]
+    ]){
+      const changes=new Map(patches.map(row=>[row[id],row]));
+      next[table]=next[table].map(row=>{
+        const change=changes.get(row[id]);
+        if(!change)return row;
+        if(table==="drops"){
+          if(row.ドロップ枠!==""||row.モンスターID!==change.モンスターID||row.アイテムID!==change.アイテムID)return row;
+          return {...row,...change,確認日:"2026-12-17",備考:"枠順を資料照合。確率は未確認。"};
+        }
+        if(table==="monsters"&&row.Lv下限!=="")return row;
+        if(table==="recipes"&&row.生産種別!=="未確認")return row;
+        return {...row,...change};
+      });
+    }
+    return validate(next);
+  }
+  const api = {mergeAdditions,fields,key,normalize,validate,mergeLocations,defaults,requiredLevels,canCraft,moveFavorite,relatedItemIds,groupDrops};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.IrunaCatalogModel = api;
 })();

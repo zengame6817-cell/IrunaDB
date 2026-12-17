@@ -88,8 +88,8 @@ window.IRUNA_EVENT_LOOT = [
     "method": "クエスト報酬",
     "place": "ハロウィン会場",
     "target": "いたずらパンプキン",
-    "condition": "カボチャ衣装箱を受け取り使用",
-    "name": "ハロウィン衣装",
+    "condition": "クエスト達成で1個。使用してハロウィン衣装を入手",
+    "name": "カボチャ衣装箱",
     "evidence": "ehei-hw"
   },
   {
@@ -2805,5 +2805,15 @@ window.IRUNA_EVENT_LOOT = [
   {"id":"slot-review-mermaid-6-427","family":"人魚","guideIds":["mermaid-6"],"method":"ドロップ","place":"ガイランツェ号・第一区画","target":"ゼロイバLv.145／148","condition":"対象のモンスターを討伐","name":"丈夫な骨","evidence":"field-mermaid","slots":[1],"slotEvidence":"field-mermaid"},
   {"id":"slot-review-mermaid-6-428","family":"人魚","guideIds":["mermaid-6"],"method":"ドロップ","place":"ガイランツェ号・第一区画","target":"ゼロイバLv.145／148","condition":"対象のモンスターを討伐","name":"ギザギザの歯","evidence":"field-mermaid","slots":[2],"slotEvidence":"field-mermaid"},
   {"id":"slot-review-mermaid-6-429","family":"人魚","guideIds":["mermaid-6"],"method":"ドロップ","place":"ガイランツェ号・第一区画","target":"ゼロイバLv.145／148","condition":"対象のモンスターを討伐","name":"黒珊瑚の欠片","evidence":"field-mermaid","slots":[3],"slotEvidence":"field-mermaid"},
-  {"id":"slot-review-mermaid-6-430","family":"人魚","guideIds":["mermaid-6"],"method":"ドロップ","place":"ガイランツェ号・第一区画","target":"ゼロイバLv.145／148","condition":"対象のモンスターを討伐","name":"ダークの雫","evidence":"field-mermaid","slots":[4],"slotEvidence":"field-mermaid"}
+  {"id":"slot-review-mermaid-6-430","family":"人魚","guideIds":["mermaid-6"],"method":"ドロップ","place":"ガイランツェ号・第一区画","target":"ゼロイバLv.145／148","condition":"対象のモンスターを討伐","name":"ダークの雫","evidence":"field-mermaid","slots":[4],"slotEvidence":"field-mermaid"},
+  {"id":"ev109-0","family":"ハロウィン","guideIds":["hw-2026"],"name":"ドルセ・カラバサ","method":"クエスト報酬","place":"星降りの果て","target":"過去の生業","condition":"収集クエストを達成すると4個","evidence":"hw109"},
+  {"id":"ev109-1","family":"ハロウィン","guideIds":["hw-2026"],"name":"パン・ムエルト","method":"クエスト報酬","place":"ハロトゥーンタウン・スクエア","target":"黄泉道のハロウィン","condition":"収集クエストを達成すると4個","evidence":"hw109"},
+  {"id":"ev109-2","family":"ハロウィン","guideIds":["hw-2015"],"name":"赤色のお菓子袋","method":"ドロップ","place":"各地","target":"イベント対象の敵","condition":"ハロウィン期間中。墓場の大騒動では各色5個必要","evidence":"hw109"},
+  {"id":"ev109-3","family":"ハロウィン","guideIds":["hw-2015"],"name":"青色のお菓子袋","method":"ドロップ","place":"各地","target":"イベント対象の敵","condition":"ハロウィン期間中。墓場の大騒動では各色5個必要","evidence":"hw109"},
+  {"id":"ev109-4","family":"ハロウィン","guideIds":["hw-2015"],"name":"黄色のお菓子袋","method":"ドロップ","place":"各地","target":"イベント対象の敵","condition":"ハロウィン期間中。墓場の大騒動では各色5個必要","evidence":"hw109"},
+  {"id":"ev109-5","family":"妄世の塔","guideIds":["shadow-tower"],"name":"影塔の断片","method":"クリア報酬","place":"彷徨の影塔","target":"ダンジョン攻略","condition":"選んだ階層をクリア","evidence":"tower109"},
+  {"id":"ev109-6","family":"妄世の塔","guideIds":["shadow-tower"],"name":"英雄の腕章・影","method":"交換","place":"彷徨の影塔","target":"景品交換","condition":"影塔の断片 ×2,000","evidence":"tower109"},
+  {"id":"ev109-7","family":"妄世の塔","guideIds":["shadow-tower"],"name":"妄世の冥杖","method":"交換","place":"彷徨の影塔","target":"景品交換","condition":"影塔の断片 ×2,000","evidence":"tower109"},
+  {"id":"ev109-8","family":"妄世の塔","guideIds":["shadow-tower"],"name":"妄世の邪弓","method":"交換","place":"彷徨の影塔","target":"景品交換","condition":"影塔の断片（必要数は確認中）","evidence":"tower109"},
+  {"id":"ev109-9","family":"妄世の塔","guideIds":["shadow-tower"],"name":"妄世の影剣","method":"交換","place":"彷徨の影塔","target":"景品交換","condition":"影塔の断片（必要数は確認中）","evidence":"tower109"}
 ];

@@ -5,8 +5,29 @@ window.IRUNA_FORGE = [
     "to": "JP000028",
     "place": "ミオレイタ城",
     "npc": "デュハン",
-    "cost": null,
-    "materials": null,
+    "cost": 15000000,
+    "materials": [
+      [
+        "◇フローラ",
+        1,
+        "CR000152"
+      ],
+      [
+        "黄泉行きの薬",
+        20,
+        "MAT000535"
+      ],
+      [
+        "千切れたツタ",
+        40,
+        "MAT000831"
+      ],
+      [
+        "トゲトゲな蔓",
+        50,
+        "IW00007208"
+      ]
+    ],
     "source": "https://android.iruna.jp/info?no=27626"
   },
   {
@@ -14,8 +35,24 @@ window.IRUNA_FORGE = [
     "to": "JP000029",
     "place": "サテリカ城砦",
     "npc": "義の民",
-    "cost": null,
-    "materials": null,
+    "cost": 3500000,
+    "materials": [
+      [
+        "消えない残響",
+        3,
+        "JP000007"
+      ],
+      [
+        "残り火",
+        10,
+        "IW00006261"
+      ],
+      [
+        "閃光の結晶",
+        15,
+        "MAT001251"
+      ]
+    ],
     "source": "https://android.iruna.jp/info?no=27626"
   },
   {
@@ -23,8 +60,24 @@ window.IRUNA_FORGE = [
     "to": "JP000030",
     "place": "サテリカ城砦",
     "npc": "義の民",
-    "cost": null,
-    "materials": null,
+    "cost": 4000000,
+    "materials": [
+      [
+        "天竜の水晶片",
+        15,
+        "MAT001240"
+      ],
+      [
+        "砕けた首枷",
+        15,
+        "SUP109_136"
+      ],
+      [
+        "鍛鉄",
+        40,
+        "MAT000028"
+      ]
+    ],
     "source": "https://android.iruna.jp/info?no=27626"
   },
   {
@@ -32,8 +85,24 @@ window.IRUNA_FORGE = [
     "to": "JP000031",
     "place": "サテリカ城砦",
     "npc": "義の民",
-    "cost": null,
-    "materials": null,
+    "cost": 2000000,
+    "materials": [
+      [
+        "雷魂真珠",
+        15,
+        "MAT000812"
+      ],
+      [
+        "風竜の軟条",
+        15,
+        "IW00007454"
+      ],
+      [
+        "鳥の爪",
+        50,
+        "MAT000575"
+      ]
+    ],
     "source": "https://android.iruna.jp/info?no=27626"
   },
   {
@@ -41,8 +110,24 @@ window.IRUNA_FORGE = [
     "to": "JP000032",
     "place": "サテリカ城砦",
     "npc": "義の民",
-    "cost": null,
-    "materials": null,
+    "cost": 3000000,
+    "materials": [
+      [
+        "冒険家の服片",
+        15,
+        "IW00006294"
+      ],
+      [
+        "万能布",
+        20,
+        "DEC26ITEM035"
+      ],
+      [
+        "紫の花びら",
+        25,
+        "MAT001205"
+      ]
+    ],
     "source": "https://android.iruna.jp/info?no=27626"
   },
   {
@@ -54,7 +139,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇追跡者",
-        1
+        1,
+        "CR000381"
       ],
       [
         "碧色の残光",
@@ -103,7 +189,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇ネイトラム",
-        1
+        1,
+        "CR000351"
       ],
       [
         "ウーベラム合金",
@@ -282,7 +369,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "汚れた魔導書",
-        10
+        10,
+        "IW00012595"
       ],
       [
         "パール",
@@ -521,7 +609,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "SW000097",
     "place": "ロココの街",
-    "npc": "",
+    "npc": "マッシュ",
     "cost": 1200,
     "materials": [
       [
@@ -547,7 +635,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "BW000055",
     "place": "ロココの街",
-    "npc": "",
+    "npc": "マッシュ",
     "cost": 1000,
     "materials": [
       [
@@ -573,7 +661,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "CN000150",
     "place": "ロココの街",
-    "npc": "",
+    "npc": "マッシュ",
     "cost": 1100,
     "materials": [
       [
@@ -599,7 +687,7 @@ window.IRUNA_FORGE = [
     "from": "SW000126",
     "to": "SW000269",
     "place": "首都ソフィア",
-    "npc": "",
+    "npc": "ヴォレス",
     "cost": 300000,
     "materials": [
       [
@@ -620,7 +708,7 @@ window.IRUNA_FORGE = [
     "from": "SW000037",
     "to": "SW000096",
     "place": "首都ソフィア",
-    "npc": "",
+    "npc": "ヴォレス",
     "cost": 20000,
     "materials": [
       [
@@ -641,7 +729,7 @@ window.IRUNA_FORGE = [
     "from": "SW000001",
     "to": "SW000279",
     "place": "首都ソフィア",
-    "npc": "",
+    "npc": "ヴォレス",
     "cost": 50000,
     "materials": [
       [
@@ -662,7 +750,7 @@ window.IRUNA_FORGE = [
     "from": "BD000177",
     "to": "BD000178",
     "place": "首都ソフィア",
-    "npc": "",
+    "npc": "ヴォレス",
     "cost": 320000,
     "materials": [
       [
@@ -683,7 +771,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "SW000126",
     "place": "月の民の集落",
-    "npc": "",
+    "npc": "長老（物々交換）",
     "cost": 100000,
     "materials": [
       [
@@ -709,7 +797,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "SW000121",
     "place": "月の民の集落",
-    "npc": "",
+    "npc": "長老（物々交換）",
     "cost": 3200,
     "materials": [
       [
@@ -740,7 +828,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "BW000044",
     "place": "月の民の集落",
-    "npc": "",
+    "npc": "長老（物々交換）",
     "cost": 3200,
     "materials": [
       [
@@ -771,7 +859,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "CN000054",
     "place": "月の民の集落",
-    "npc": "",
+    "npc": "長老（物々交換）",
     "cost": 3200,
     "materials": [
       [
@@ -802,7 +890,7 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "BD000177",
     "place": "月の民の集落",
-    "npc": "",
+    "npc": "長老（物々交換）",
     "cost": 130000,
     "materials": [
       [
@@ -1197,7 +1285,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇STR+5",
-        2
+        2,
+        "CR000454"
       ],
       [
         "嵐の叫び声",
@@ -1300,7 +1389,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇VIT+5",
-        2
+        2,
+        "CR000500"
       ],
       [
         "丈夫な巻角",
@@ -1351,7 +1441,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇VIT+5",
-        2
+        2,
+        "CR000500"
       ],
       [
         "紅蓮の炎",
@@ -1376,7 +1467,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇CRT+5",
-        2
+        2,
+        "CR000081"
       ],
       [
         "絶えない激震",
@@ -1463,7 +1555,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "◇STR+5",
-        3
+        3,
+        "CR000454"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/鍛冶屋/バイルーン陣地",
@@ -1488,7 +1581,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "◇INT+5",
-        3
+        3,
+        "CR000225"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/鍛冶屋/バイルーン陣地",
@@ -1503,7 +1597,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇シアナス",
-        1
+        1,
+        "CR000417"
       ],
       [
         "特注装甲板",
@@ -1580,7 +1675,8 @@ window.IRUNA_FORGE = [
     "materials": [
       [
         "◇STR･VIT+3",
-        1
+        1,
+        "CR000447"
       ],
       [
         "スルビニア合金",
@@ -1652,7 +1748,7 @@ window.IRUNA_FORGE = [
     "from": "SW000058",
     "to": "SW000350",
     "place": "バイルーンの村",
-    "npc": "",
+    "npc": "ヨウ",
     "cost": 4800000,
     "materials": [
       [
@@ -1678,7 +1774,7 @@ window.IRUNA_FORGE = [
     "from": "TH000166",
     "to": "TH000215",
     "place": "バイルーンの村",
-    "npc": "",
+    "npc": "ヨウ",
     "cost": 5000000,
     "materials": [
       [
@@ -1704,12 +1800,13 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "SW000347",
     "place": "ソフィア街",
-    "npc": "",
+    "npc": "ディエゴ",
     "cost": 1650000,
     "materials": [
       [
         "魔神の紫水晶",
-        1
+        1,
+        "SUP109_125"
       ],
       [
         "ヒヒイロカネ板",
@@ -1723,7 +1820,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "魔神の堅殻",
-        15
+        15,
+        "SUP109_123"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/ソフィア街",
@@ -1733,12 +1831,13 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "BW000286",
     "place": "ソフィア街",
-    "npc": "",
+    "npc": "ディエゴ",
     "cost": 1650000,
     "materials": [
       [
         "魔神の紫水晶",
-        1
+        1,
+        "SUP109_125"
       ],
       [
         "ヒヒイロカネ板",
@@ -1752,7 +1851,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "魔神の堅殻",
-        15
+        15,
+        "SUP109_123"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/ソフィア街",
@@ -1762,12 +1862,13 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "ST000277",
     "place": "ソフィア街",
-    "npc": "",
+    "npc": "ディエゴ",
     "cost": 1650000,
     "materials": [
       [
         "魔神の紫水晶",
-        1
+        1,
+        "SUP109_125"
       ],
       [
         "ヒヒイロカネ板",
@@ -1781,7 +1882,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "魔神の堅殻",
-        15
+        15,
+        "SUP109_123"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/ソフィア街",
@@ -1791,12 +1893,13 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "CL000248",
     "place": "ソフィア街",
-    "npc": "",
+    "npc": "ディエゴ",
     "cost": 1650000,
     "materials": [
       [
         "魔神の紫水晶",
-        1
+        1,
+        "SUP109_125"
       ],
       [
         "ヒヒイロカネ板",
@@ -1810,7 +1913,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "魔神の堅殻",
-        15
+        15,
+        "SUP109_123"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/ソフィア街",
@@ -1820,12 +1924,13 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "TH000213",
     "place": "ソフィア街",
-    "npc": "",
+    "npc": "ディエゴ",
     "cost": 1650000,
     "materials": [
       [
         "魔神の紫水晶",
-        1
+        1,
+        "SUP109_125"
       ],
       [
         "ヒヒイロカネ板",
@@ -1839,7 +1944,8 @@ window.IRUNA_FORGE = [
       ],
       [
         "魔神の堅殻",
-        15
+        15,
+        "SUP109_123"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/ソフィア街",
@@ -1849,20 +1955,23 @@ window.IRUNA_FORGE = [
     "from": "CN000072",
     "to": "CN000202",
     "place": "カケウラの街",
-    "npc": "",
+    "npc": "ミズカ",
     "cost": 2500000,
     "materials": [
       [
         "◇ブリッツ",
-        1
+        1,
+        "CR000042"
       ],
       [
         "雷鳴の結晶",
-        3
+        3,
+        "MAT000747"
       ],
       [
         "露弾きの革",
-        5
+        5,
+        "MAT001047"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/カケウラの街",
@@ -1872,20 +1981,23 @@ window.IRUNA_FORGE = [
     "from": "CL000210",
     "to": "CL000211",
     "place": "カケウラの街",
-    "npc": "",
+    "npc": "ミズカ",
     "cost": 2000000,
     "materials": [
       [
         "魔力を帯びた地金",
-        4
+        4,
+        "MAT001260"
       ],
       [
         "金剛爪",
-        5
+        5,
+        "MAT001145"
       ],
       [
         "E・タブレット",
-        15
+        15,
+        "MAT000339"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/カケウラの街",
@@ -1895,20 +2007,23 @@ window.IRUNA_FORGE = [
     "from": "AD000339",
     "to": "AD000340",
     "place": "カケウラの街",
-    "npc": "",
+    "npc": "ミズカ",
     "cost": 2000000,
     "materials": [
       [
         "謎の金属",
-        10
+        10,
+        "MAT000376"
       ],
       [
         "金細工の小札",
-        15
+        15,
+        "MAT001261"
       ],
       [
-        "良質な土壌",
-        30
+        "良質の土壌",
+        30,
+        "MAT001413"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/カケウラの街",
@@ -1918,20 +2033,23 @@ window.IRUNA_FORGE = [
     "from": "AD000591",
     "to": "AD000592",
     "place": "カケウラの街",
-    "npc": "",
+    "npc": "ミズカ",
     "cost": 1666666,
     "materials": [
       [
         "穢れた布",
-        6
+        6,
+        "MAT001058"
       ],
       [
         "悪魔の涙",
-        66
+        66,
+        "MAT000309"
       ],
       [
         "大豆",
-        99
+        99,
+        "MAT001501"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/カケウラの街",
@@ -1941,20 +2059,23 @@ window.IRUNA_FORGE = [
     "from": "",
     "to": "CN000072",
     "place": "カケウラの街",
-    "npc": "",
+    "npc": "ミズカ",
     "cost": 800000,
     "materials": [
       [
         "雷魂真珠",
-        5
+        5,
+        "MAT000812"
       ],
       [
         "雷竜の鎖",
-        10
+        10,
+        "MAT000337"
       ],
       [
         "牛革",
-        20
+        20,
+        "MAT001019"
       ]
     ],
     "source": "https://wikiwiki.jp/iruna-online/Android版・iOS版/鍛冶屋/カケウラの街",

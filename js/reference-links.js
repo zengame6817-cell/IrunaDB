@@ -25,7 +25,8 @@
  function setEquipmentData(rows){
   if(!catalogData)return;
   const items=new Map([...catalogData.items,...rows].map(row=>[row['アイテムID'],row]));
-  engine=M.create({...catalogData,items:[...items.values()]});
+  const named=[...items.values()].map(item=>item.分類==='レリック'&&!item.名前.startsWith('□')?{...item,名前:'□'+item.名前}:item);
+  engine=M.create({...catalogData,items:named});
  }
  function choose(name,kinds,label){
    if(!engine)return;
@@ -34,5 +35,5 @@
    dialog.querySelector('h3').textContent=label+'の候補';dialog.querySelector('input').value='';dialog.querySelector('[data-reference-status]').textContent='';
    dialog.querySelector('[data-reference-rows]').innerHTML=choices.map((c,i)=>'<article class="reference-choice" data-reference-row><strong>'+esc(c.name)+'</strong><p>'+esc(description(c,catalogData))+'</p><button type="button" class="button button-secondary" data-reference-choice="'+i+'">'+(c.kind==='item'?'詳細を見る':c.kind==='map'?'モンスター一覧':'出現場所・ドロップ')+'</button>'+(c.kind==='item'?' <button type="button" class="button button-secondary" data-reference-choice="'+i+'" data-reference-acquisition="1">入手先</button>':'')+'</article>').join('');if(choices.length===1){open(choices[0]);return true;}dialog.showModal();return true;
  }
- window.IrunaReferences={html,step,init,setEquipmentData,openNamedItem:name=>choose(name,['item'],name)};
+ window.IrunaReferences={html,step,init,setEquipmentData,ambiguousItem:name=>engine?.resolve(name,["item"]).length>1,openNamedItem:name=>choose(name,['item'],name)};
 })();

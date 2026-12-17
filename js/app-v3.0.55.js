@@ -4409,13 +4409,14 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       if (!Array.isArray(value)) throw new Error(`${key}のデータ形式が正しくありません`);
     }
     Object.assign(state, data);
-    const catalogItems = [...(window.IRUNA_CATALOG_DATA?.items || []),...(window.IRUNA_LOCATION_DATA?.items || []),...(window.IRUNA_WIKI_DATA?.items || []),...(window.IRUNA_EQUIPMENT_3087 || []),...(window.IRUNA_EVENT_ITEMS_3088 || []),...(window.IRUNA_LATEST_ITEMS_3094 || []),...(window.IRUNA_UPDATE_20261125?.items || [])];
+    const catalogItems = [...(window.IRUNA_ADDITIONS_109?.items || []),...(window.IRUNA_CATALOG_DATA?.items || []),...(window.IRUNA_LOCATION_DATA?.items || []),...(window.IRUNA_WIKI_DATA?.items || []),...(window.IRUNA_EQUIPMENT_3087 || []),...(window.IRUNA_EVENT_ITEMS_3088 || []),...(window.IRUNA_LATEST_ITEMS_3094 || []),...(window.IRUNA_UPDATE_20261125?.items || [])];
     const existingIds = new Set(state.items.map(item => String(item["アイテムID"])));
     state.items = [...state.items, ...catalogItems.filter(item => item["有効"] !== false && !existingIds.has(String(item["アイテムID"])))];
     state.items = state.items.map(window.IrunaItemFilters.overlay);
     if(window.IrunaWikiData){state.items=state.items.map(window.IrunaWikiData.overlayItem);state.effects=window.IrunaWikiData.mergeEffects(state.effects);}
     if(window.IrunaNovemberCalculation)state.effects=window.IrunaNovemberCalculation.mergeEffects(state.effects);
-    state.effects = [...state.effects, ...(window.IRUNA_DECEMBER_PRODUCTION_EFFECTS || []), ...(window.IRUNA_XMAS_2026_EFFECTS || [])];
+    state.effects = [...state.effects, ...(window.IRUNA_DECEMBER_PRODUCTION_EFFECTS || []), ...(window.IRUNA_XMAS_2026_EFFECTS || []), ...(window.IRUNA_ADDITIONS_109?.effects || [])];
+    if (window.IRUNA_ADDITIONS_109) state.conditions = [...state.conditions, ...window.IRUNA_ADDITIONS_109.conditions];
     const corrections = window.IRUNA_BUILD_VERIFIED_EFFECTS;
     if (corrections) {
       state.effects = state.effects.map(effect => {
