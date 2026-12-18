@@ -110,3 +110,10 @@ test('EP7 encounters preserve unknown slots, existing item IDs and unknown rates
  assert.equal(b.effects[0].能力ID,'STR');
  assert(w.IrunaWikiData.isCatalogOnly(b.items.find(i=>i.名前==='ディアランサイス')));
 });
+
+test('鍛冶283の陰陽の第3素材と調理282の暫定素材を区別する',()=>{
+ const materials=id=>Array.from(data.materials.filter(r=>r.レシピID==='DEC26REC'+id).sort((a,b)=>a.表示順-b.表示順),r=>byId.get(r.素材アイテムID)+'×'+r.必要個数);
+ assert.deepEqual(materials(106),['輝甲の欠片×6','神鉄の火造り槌×1','業物の刃×1','雷銀砥石×2']);
+ assert.deepEqual(materials(107),['輝甲の欠片×6','神鉄の火造り槌×1','魔鋼石×2','雷銀砥石×2']);
+ assert.deepEqual(materials(603),['バスマティ米×3','カレー粉×3','緑の鱗粉×3','激辛スパイス×3']);
+});
