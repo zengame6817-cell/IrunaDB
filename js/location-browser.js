@@ -41,20 +41,40 @@ window.IrunaLocationsBrowser = (() => {
     const panel=document.createElement('section');panel.id='locationDetail';panel.className='location-detail';panel.tabIndex=-1;panel.hidden=true;
     $('dropSearch').closest('.catalog-toolbar').before(nav);$('dropCount').before(panel);
     let route={kind:'list'},visible=50;const history=[];
+    let trail=0;
+    if(window.history && 'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
+    window.addEventListener?.('popstate',event=>{
+      if(!document.querySelector('#view-drops.is-active')||event.state?.irunaTrail!==trail)return;
+      while(history.length && history.length>event.state.step)back(true);
+    });
     function snapshot(){return {route:{...route},query:$('dropSearch').value,filters:filterIds.map(id=>$(id).value),map:$('dropMap').value,area:$('dropArea').value,visible,scroll:window.scrollY};}
     function valid(kind,id){return kind==='item'?items.has(id):kind==='monster'?monsters.has(id):kind==='map'?maps.has(id):false;}
     function navigate(kind,id,origin=null){
       if(!valid(kind,id))return false;
-      if(origin||route.kind!==kind||route.id!==id)history.push({...snapshot(),origin});
+      const view=document.querySelector?.('.app-view.is-active')?.id.slice(5);
+      if(view&&view!=='drops'){
+        origin=origin||{view,scroll:window.scrollY,focus:document.activeElement};
+        history.length=0;
+      }
+      if(origin||route.kind!==kind||route.id!==id){
+        if(!history.length){
+          trail=Date.now();
+          window.history?.replaceState({irunaTrail:trail,step:0},'');
+        }
+        history.push({...snapshot(),origin});
+        window.history?.pushState({irunaTrail:trail,step:history.length},'');
+      }
       window.IrunaModal.close();route={kind,id};visible=50;
       clearFilters();
       $('dropSearch').value=kind==='item'?name(id):kind==='monster'?monsters.get(id)['名前']:mapName(maps.get(id));
       render();window.IrunaCatalogBridge.show('drops');panel.focus({preventScroll:true});return true;
     }
-    function back(){const prev=history.pop();if(!prev){search(true);return;}route=prev.route;visible=prev.visible;$('dropSearch').value=prev.query;filterIds.forEach((id,i)=>$(id).value=prev.filters[i]);syncMapSelection(prev.area,prev.map);render();if(prev.origin){window.IrunaCatalogBridge.show(prev.origin.view);requestAnimationFrame(()=>{window.scrollTo({top:prev.origin.scroll,behavior:'instant'});if(prev.origin.focus?.isConnected)prev.origin.focus.focus({preventScroll:true});});return;}window.scrollTo({top:prev.scroll});$('dropSearch').focus({preventScroll:true});}
+    function back(viaBrowser=false){
+      if(!viaBrowser&&history.length&&window.history?.state?.irunaTrail===trail&&window.history?.state?.step===history.length){window.history.back();return;}
+      const prev=history.pop();if(!prev){search(true);return;}route=prev.route;visible=prev.visible;$('dropSearch').value=prev.query;filterIds.forEach((id,i)=>$(id).value=prev.filters[i]);syncMapSelection(prev.area,prev.map);render();if(prev.origin){window.IrunaCatalogBridge.show(prev.origin.view);requestAnimationFrame(()=>{window.scrollTo({top:prev.origin.scroll,behavior:'instant'});if(prev.origin.focus?.isConnected)prev.origin.focus.focus({preventScroll:true});});return;}window.scrollTo({top:prev.scroll,behavior:"instant"});$('dropSearch').focus({preventScroll:true});}
     function search(clear=false){route={kind:'list'};visible=50;history.length=0;if(clear){$('dropSearch').value='';clearFilters();}render();}
     function detail(){
-      nav.innerHTML=route.kind==='list'?'':`<button type="button" class="button button-secondary" data-location-back>← 戻る</button><button type="button" class="button button-secondary" data-location-list>一覧・全体検索へ</button>`;
+      nav.innerHTML=route.kind==='list'?'':`<button type="button" class="button button-secondary" data-location-back>← ${history.at(-1)?.origin?.view==="craft"?"生産に戻る":"戻る"}</button><button type="button" class="button button-secondary" data-location-list>一覧・全体検索へ</button>`;
       panel.hidden=route.kind==='list';panel.dataset.kind=route.kind;panel.dataset.id=route.id||'';
       if(route.kind==='monster'){
         const mob=monsters.get(route.id);

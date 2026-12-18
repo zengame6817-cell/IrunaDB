@@ -279,6 +279,7 @@ body.light-mode .calculation-card {
   border-color:#d5deea !important;
 }
 </style>
+  <link rel="stylesheet" href="./css/lookup.css?v=3.0.114">
   <link rel="stylesheet" href="./css/tasks.css?v=3.0.78">
   <link rel="stylesheet" href="./css/event-guides.css?v=3.0.101">
 </head>
@@ -303,6 +304,7 @@ body.light-mode .calculation-card {
     <nav id="mainTabs" class="main-tabs" aria-label="メイン画面">
       <button class="main-tab is-active" data-view="build" type="button"><span>◫</span>シミュレーター</button>
       <button class="main-tab" data-view="database" type="button"><span>⌕</span>データベース</button>
+      <button class="main-tab" data-view="lookup" type="button"><span>↗</span>逆引き</button>
       <button class="main-tab" data-view="events" type="button"><span>催</span>イベント</button>
       <button class="main-tab" data-view="mission" type="button"><span>MS</span>ミッション</button>
       <button class="main-tab" data-view="skill" type="button"><span>SK</span>スキル</button>
@@ -563,7 +565,7 @@ body.light-mode .calculation-card {
               </header>
               <p class="summary-note">発動中の常時能力・条件付き能力を合計表示します。</p>
               <label>合計能力の範囲 <select id="totalMode"><option value="selected">選択中のスキル込み</option><option value="passive">装備＋パッシブスキル</option><option value="equipment">装備のみ</option></select></label> <label><input id="totalIgnite" type="checkbox"> イグナイト中</label>
-              <div id="totalEffects" class="total-effects"></div>
+              <div class="lookup-actions"><button type="button" data-lookup="pin">今の構成を比較元に固定</button><button type="button" data-lookup="compare">ビルド比較</button><output id="pinned"></output></div><div id="totalEffects" class="total-effects"></div>
             </section>
 
             <section class="sim-panel saved-build-panel">
@@ -811,7 +813,9 @@ body.light-mode .calculation-card {
         </div>
       </section>
 
-<section id="view-database" class="app-view">
+<section id="view-lookup" class="app-view"><div id="lookup"><p>データを読み込んでいます…</p></div></section>
+      <section id="view-database" class="app-view">
+        <div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="tree">強化ツリー</button></div>
         <section class="search-panel" aria-label="検索">
           <div class="search-row">
             <input id="searchInput" type="search" placeholder="装備名・タグ・能力・条件を検索" autocomplete="off">
@@ -1023,7 +1027,7 @@ body.light-mode .calculation-card {
       </section>
 
       <section id="view-forge" class="app-view">
-        <h2>鍛冶屋・装備強化</h2>
+        <h2>鍛冶屋・装備強化</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="tree">強化ツリー</button></div>
         <p>装備がどう変わるかを「強化元 → 強化後」で表示します。鍛冶屋での作成と装備強化は別々に検索できます。</p>
         <div class="catalog-toolbar">
           <input type="search" id="forgeSearch" aria-label="鍛冶屋のレシピを検索" placeholder="強化前・強化後の装備名、素材名、町">
@@ -1038,7 +1042,7 @@ body.light-mode .calculation-card {
       </section>
       <section id="view-craft" class="app-view">
         
-        <h2>生産</h2>
+        <h2>生産</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="hunt">周回リスト <b data-hunt-count>0</b></button></div><button type="button" class="button button-secondary" id="craftReturn" hidden>← 前の生産一覧に戻る</button>
         <p>生産Lvは1人分を分野ごとに保存します。お気に入りだけ表示すると、上下ボタンで自分用の順番に並べられます。</p>
         <div id="craftLevels" class="catalog-levels"></div>
         <div class="catalog-toolbar">
@@ -1060,13 +1064,13 @@ body.light-mode .calculation-card {
         <p id="catalogUpdated" class="catalog-note"></p>
       </section>
       <section id="view-monsters" class="app-view">
-        <h2>モンスター</h2><p>通常・ボス・レアモブを探せます。同名でもLvや出現場所が異なる個体は別に表示します。</p>
+        <h2>モンスター</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="hunt">周回リスト <b data-hunt-count>0</b></button></div><p>通常・ボス・レアモブを探せます。同名でもLvや出現場所が異なる個体は別に表示します。</p>
         <div class="catalog-toolbar"><input id="monsterSearch" type="search" aria-label="モンスター名で検索" placeholder="モンスター名で検索"><label>属性<select id="monsterElement"></select></label><label>種別<select id="monsterType"><option value="">すべて</option><option>通常</option><option>ボス</option><option value="ミニボス">レアモブ（ミニボス）</option><option value="unknown">種別未確認</option></select></label><label>マップ<select id="monsterMap"></select></label><label>並び順<select id="monsterSort"><option value="name">名前順</option><option value="levelAsc">Lvの低い順</option><option value="levelDesc">Lvの高い順</option></select></label><button id="monsterClear" type="button" class="button button-secondary">絞り込みを解除</button></div>
         <p id="monsterCount" aria-live="polite"></p><section id="monsterDetail" class="location-detail" hidden tabindex="-1"></section><div id="monsterList" class="catalog-list"></div>
         <p class="catalog-note">属性の空欄は未確認です。ドロップが未登録のモンスターも含みます。</p>
       </section>
       <section id="view-drops" class="app-view">
-        <h2>ドロップ情報・入手先</h2>
+        <h2>ドロップ情報・入手先</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="hunt">周回リスト <b data-hunt-count>0</b></button></div>
         <p>マップとエリアを選ぶと、出現モンスターとドロップを表示します。名前からも検索できます。</p>
         <div class="catalog-toolbar"><input id="dropSearch" type="search" aria-label="モンスター・マップ・アイテムを検索" placeholder="モンスター名・マップ名・アイテム名"></div>
         <p id="dropCount" aria-live="polite"></p><div id="dropList" class="catalog-list"></div>
@@ -1174,7 +1178,7 @@ body.light-mode .calculation-card {
     </section>
   </div>
 
-  <script src="./js/config-v3.0.113.js?v=3.0.113"></script>
+  <script src="./js/config-v3.0.114.js?v=3.0.114"></script>
   <script src="./js/tasks-model.js?v=3.0.78"></script>
   <script src="./js/environment.js?v=3.0.97"></script>
   <script src="./js/item-memo.js?v=3.0.72"></script>
@@ -1217,13 +1221,14 @@ body.light-mode .calculation-card {
   <script src="./js/location-elements.js?v=3.0.80"></script>
   <script src="./js/monster-attributes.js?v=3.0.80"></script>
   <script src="./js/monster-browser.js?v=3.0.80"></script>
-  <script src="./js/location-browser.js?v=3.0.112"></script>
+  <script src="./js/location-browser.js?v=3.0.114"></script>
   <script src="./data/build-verified-effects.js?v=3.0.108"></script>
   <script src="./data/item-sources-112.js?v=3.0.112"></script>
   <script src="./js/item-sources.js?v=3.0.112"></script>
-  <script src="./js/app-v3.0.55.js?v=3.0.112"></script>
+  <script src="./js/app-v3.0.55.js?v=3.0.114"></script>
 
-  <script src="./js/catalog.js?v=3.0.112"></script>
+  <script src="./js/lookup.js?v=3.0.114"></script>
+  <script src="./js/catalog.js?v=3.0.114"></script>
   <script src="./js/navigation.js?v=3.0.72"></script>
   <script src="./js/environment-ui.js?v=3.0.72"></script>
   <script src="./js/calendar-model.js?v=3.0.78"></script>

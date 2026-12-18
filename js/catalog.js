@@ -113,9 +113,30 @@
   function renderDrops() { locations.render(); }
   const show = view => window.IrunaCatalogBridge.show(view);
   function navigateDrop(id) { locations.navigate("item",id); }
+  // Store the original list before following a second recipe from a material.
+  const craftReturn=$("craftReturn");
+  const controls=["craftSearch","craftField","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftSort","craftEffect","craftEffectSearch","craftOnlyPossible","craftOnlyFavorite"];
+  let lastList=null;
+  const remember=()=>({
+    y:scrollY,limit:visibleRecipes,
+    fields:controls.map(id=>[$(id).type==="checkbox"?"checked":"value",$(id).type==="checkbox"?$(id).checked:$(id).value])
+  });
+  document.addEventListener("click",e=>{
+    if($("view-craft").classList.contains("is-active")&&e.target.closest("[data-drop-item],[data-item],[data-recipe],[data-lookup]")&&craftReturn.hidden)lastList=remember();
+  },true);
+  function restoreList(){
+    if(!lastList)return;
+    lastList.fields.forEach(([key,v],i)=>{$(controls[i])[key]=v;});
+    visibleRecipes=lastList.limit;
+    const y=lastList.y;
+    lastList=null;craftReturn.hidden=true;
+    renderCraft(false);show("craft");
+    requestAnimationFrame(()=>scrollTo({top:y,behavior:"instant"}));
+  }
+  craftReturn.addEventListener("click",restoreList);
   function navigateRecipe(id) {
     const r = data.recipes.find(x => x["レシピID"]===id); if (!r) return;
-    window.IrunaModal.close(); $("craftSearch").value=r["レシピ名"]; $("craftField").value="";
+    craftReturn.hidden=!lastList; window.IrunaModal.close(); $("craftSearch").value=r["レシピ名"]; $("craftField").value="";
     ["craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftEffect","craftEffectSearch"].forEach(id=>{$(id).value="";});
     $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=false; renderCraft(); show("craft");
   }
@@ -163,7 +184,7 @@
     return `<article class="catalog-card forge-card">
       <div class="forge-card-head"><span class="forge-kind">${upgrade?"装備強化":"装備作成"}</span><span>${esc(row.place)}</span></div>
       ${transition}
-      <p>鍛冶屋：${esc(row.npc||"名前未確認")}　／　費用：<strong>${row.cost===null?"未確認":Number(row.cost).toLocaleString("ja")+"スピナ"}</strong></p>
+      <button type="button" class="button button-secondary" data-lookup="tree" data-key="${esc(row.to)}">強化ツリー</button><p>鍛冶屋：${esc(row.npc||"名前未確認")}　／　費用：<strong>${row.cost===null?"未確認":Number(row.cost).toLocaleString("ja")+"スピナ"}</strong></p>
       ${row.legacy?'<p class="catalog-note">旧資料の記載（現行スマホ版は未確認）</p>':""}
       <details class="forge-material-detail"><summary>必要素材を確認（${row.materials?.length??"未確認"}種類）</summary>${materials}</details>
     </article>`;
@@ -191,7 +212,8 @@
     window.IrunaModal.close();show("forge");renderForge();$("forgeSearch").focus({preventScroll:true});
   });
   renderForge();
-  window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
+  window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaLookup.init(data,rows,forgeRows);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
+    window.IrunaLookup.decorate(item);
     window.IrunaEventLinks?.decorate(item,$("modalEffectArea"));
     const id=item["アイテムID"], linked=data.materialLinks?.get(id);
     const uses=data.materials.filter(m => active(m) && sources.same(m["素材アイテムID"],id));

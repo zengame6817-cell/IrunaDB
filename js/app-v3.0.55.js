@@ -982,6 +982,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   function setView(view) {
     if(view==="relic") markRgOnboardingSeen();
     state.activeView = view;
+    if(view==="lookup")window.IrunaLookup?.enter();
     document.querySelectorAll(".main-tab").forEach(tab => {
       const active = tab.dataset.view === view;
       tab.classList.toggle("is-active", active);
@@ -3840,6 +3841,39 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       </article>`;
   }
 
+  function applySavedBuild(entry){
+      state.build = { ...createEmptyBuild(), ...structuredClone(entry.build) };
+      EQUIPMENT_KEYS.forEach(key => {
+        state.build.equipmentSettings[key] = {
+          ...(state.build.equipmentSettings[key] || {}),
+          refinement: key === "special" ? 0 : 9,
+          slots: Math.min(2, Math.max(0, Number(state.build.equipmentSettings[key]?.slots) || 0))
+        };
+      });
+      state.status = { ...state.status, ...entry.status };
+      state.selectedSkills = new Set(Array.isArray(entry.skills) ? entry.skills.map(String) : []);
+  }
+
+  window.IrunaComparison = {
+    saved:()=>readSavedBuilds().map(x=>x?.name),
+    capture(index) {
+      const original={build:state.build,status:state.status,selectedSkills:state.selectedSkills};
+      const saved=index==null?null:readSavedBuilds()[index];
+      try {
+        if(saved)applySavedBuild(saved);
+        const mode=document.getElementById("totalMode"), data=collectTotalData(mode.value);
+        return {
+          job:context.jobMap.get(String(state.status.jobId))?.職業名||"職業未選択",
+          lv:state.status.lv, mode:mode.selectedOptions[0].textContent,
+          flags:currentBattleStates(),count:data.skillCount,
+          items:data.selectedEntries.map(e=>[e.label,e.originalId||e.id]),
+          notes:data.textOnly.length,
+          rows:data.rows.map(r=>({label:displayStatName(r.statId),v:r.value,u:r.unit||"",
+            details:(r.sources||[]).map(s=>[s.label,s.name,(s.value>0?"+":"")+formatDisplayNumber(s.value)+(s.unit||""),s.conditionText].filter(Boolean).join(" "))}))
+        };
+      } finally {Object.assign(state,original)}
+    }
+  };
   function renderTotals() {
     // v3.0.43: 再計算前に旧表示を消し、解除/リセット後の残像を防ぐ。
     totalEffects.innerHTML = "";
@@ -4535,16 +4569,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     container.querySelectorAll("[data-load-build]").forEach(button => button.addEventListener("click", () => {
       const entry = readSavedBuilds()[Number(button.dataset.loadBuild)];
       if (!entry) return;
-      state.build = { ...createEmptyBuild(), ...entry.build };
-      EQUIPMENT_KEYS.forEach(key => {
-        state.build.equipmentSettings[key] = {
-          ...(state.build.equipmentSettings[key] || {}),
-          refinement: key === "special" ? 0 : 9,
-          slots: Math.min(2, Math.max(0, Number(state.build.equipmentSettings[key]?.slots) || 0))
-        };
-      });
-      state.status = { ...state.status, ...entry.status };
-      state.selectedSkills = new Set(Array.isArray(entry.skills) ? entry.skills.map(String) : []);
+      applySavedBuild(entry);
       state.selectedRelicUid = null;
       const input = document.getElementById("buildNameInput");
       if (input) input.value = entry.name || "";
@@ -5057,7 +5082,8 @@ function formatDisplayNumber(value, maxDecimals = 2) {
   document.getElementById("pickerCloseButton").addEventListener("click", closePicker);
   pickerModal.querySelectorAll("[data-close-picker]").forEach(element => element.addEventListener("click", closePicker));
   document.addEventListener("keydown", event => { if (event.key === "Escape" && pickerModal.classList.contains("is-open")) closePicker(); });
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", event => {
+    if(event.state?.irunaTrail) return;
     state.build = createEmptyBuild();
     state.selectedRelicUid = null;
     const hasUrlBuild=new URL(location.href).searchParams.has("build");
