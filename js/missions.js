@@ -25,7 +25,7 @@
     localStorage.setItem(STORAGE_OWNED, JSON.stringify([...state.owned]));
   };
 
-  const normalize = s => String(s || "").toLowerCase().replace(/\s+/g, "");
+  const normalize = s => String(s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
   const ref=(v,kinds)=>window.IrunaReferences?.html(v,kinds)||esc(v);
 
   function renderEpTabs() {
@@ -79,6 +79,7 @@
     if (!q) return true;
     return normalize([
       m.title, m.chapter, m.region, m.rewards,
+      ...data.items.filter(i => i.ep === m.ep && i.usedIn.includes(m.title)).map(i => i.name),
       ...(m.steps || [])
     ].join(" ")).includes(q);
   }
@@ -89,9 +90,9 @@
     const tagged = s.match(/^【([^】]+)】\s*(.*)$/);
     if (tagged) return { type: tagged[1], text: tagged[2] };
     if (/BOSS|ボス|戦闘|討伐/.test(s)) return { type:"戦闘", text:s };
-    if (/会話|話し/.test(s)) return { type:"会話", text:s };
+    if (/会話|話し|話す/.test(s)) return { type:"会話", text:s };
     if (/報告/.test(s)) return { type:"報告", text:s };
-    if (/収集|入手|集め|×|x\\d/.test(s)) return { type:"収集", text:s };
+    if (/収集|入手|集め|×|x\d/.test(s)) return { type:"収集", text:s };
     if (/移動|から.*へ|付近/.test(s)) return { type:"移動", text:s };
     return { type:"進行", text:s };
   }
@@ -128,12 +129,12 @@
           <div class="mission-card-body">
             <div class="mission-detail-meta">
               <div><span>章</span><strong>${esc(m.chapter||"-")}</strong></div>
-              <div><span>EXP${m.expNote ? '（途中報酬含む）' : ''}</span><strong>${m.exp ? m.exp.toLocaleString("ja-JP") : "-"}</strong></div>
+              <div><span>EXP${m.expNote ? '（途中報酬含む）' : ''}</span><strong>${m.exp == null ? "未確認" : m.exp.toLocaleString("ja-JP")}</strong></div>
               <div><span>報酬</span><strong>${esc(m.rewards||"-")}</strong></div>
               <div><span>進行</span><strong>${m.steps?.length||0}ステップ</strong></div>
             </div>
             ${m.expNote ? `<p class="mission-review-note">EXP内訳：${esc(m.expNote)}</p>` : ''}
-            ${m.verificationStatus ? `<p class="mission-review-note">照合：${esc(m.verificationStatus)}（${esc(m.sourceCheckedAt)}）${m.verificationNote ? ' · '+esc(m.verificationNote) : ''}</p>` : ''}
+            ${m.verificationStatus ? `<p class="mission-review-note">照合：${esc(m.verificationStatus)}${m.sourceCheckedAt ? '（'+esc(m.sourceCheckedAt)+'）' : ''}${m.verificationNote ? ' · '+esc(m.verificationNote) : ''}</p>` : ''}
             <div class="mission-route-label">進行詳細</div>
             ${m.steps.map((step, idx) => { const sm=stepMeta(step); return `<div class="mission-step"><i>${idx+1}</i><p><span class="mission-step-type">${esc(sm.type)}</span>${window.IrunaReferences?.step(sm.text)||esc(sm.text)}</p></div>`; }).join("")}
           </div>

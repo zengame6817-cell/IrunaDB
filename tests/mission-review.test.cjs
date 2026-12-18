@@ -25,10 +25,21 @@ test('required item lists keep existing owned IDs, distinguish advance preparati
  assert(!data.items.some(i=>['復讐の炎','コーティング油','毒蜘蛛の鋏角'].includes(i.name))); // Optional ninja skill detours are not mission requirements.
 });
 function ui(){const elements=new Map(),storage=new Map([['irunadb_mission_done_v1',JSON.stringify(['EP3-022','EP4-006','EP5-002'])],['irunadb_mission_owned_v1',JSON.stringify(['EP4-ITEM-016'])]]);const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},dataset:{},querySelectorAll:()=>[],addEventListener:()=>{}});return elements.get(id);};const ctx={window:{IRUNA_MISSION_DATA:data},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},document:{getElementById:el,readyState:'complete'},console};let code=read('js/missions.js').replace('  function renderAll() {','  window.testMission={state,renderAll};\n  function renderAll() {');vm.runInNewContext(code,ctx);return {ctx,el,storage};}
-test('saved completion survives reorder, review scope and EXP detail are visible, and unverified tail is not claimed verified',()=>{
+test('saved completion survives reorder, review scope and EXP detail are visible, and EP5 rewards show their review status',()=>{
  const {ctx,el,storage}=ui(),api=ctx.window.testMission,before=[...storage];api.state.ep='EP4';api.renderAll();assert.equal(el('missionProgressText').textContent,'1 / 16');assert(el('missionList').innerHTML.includes('慈悲の戯言と魔女の灯'));assert(el('missionList').innerHTML.includes('data-mission-done="EP4-006" checked'));
  api.state.ep='EP3';api.renderAll();assert(el('missionList').innerHTML.includes('途中報酬含む'));assert(el('missionList').innerHTML.includes('82,200,000＋途中1,000,000'));
- api.state.ep='EP5';api.renderAll();assert.equal(el('missionProgressText').textContent,'1 / 21');assert(el('missionList').innerHTML.includes('指定記事の掲載範囲外・未照合'));assert.deepEqual([...storage],before);
- for(const id of ['EP5-016','EP5-017','EP5-018','EP5-019']){assert(row(id).verificationStatus.includes('未照合'));assert.equal(row(id).source,'');}
- assert.equal(data.missions.filter(m=>m.verificationStatus==='指定記事と照合済み').length,62);
+ api.state.ep='EP5';api.renderAll();assert.equal(el('missionProgressText').textContent,'1 / 21');assert(el('missionList').innerHTML.includes('日本語Wikiで照合・実機未確認'));assert.deepEqual([...storage],before);
+ assert.deepEqual([16,17,18,19].map(n=>row('EP5-0'+n).exp),[376000000,385000000,445000000,455000000]);
+});
+test('EP1–7 order, revised quantities and uncertain rewards',()=>{
+ assert.deepEqual([1,2,3,4,5,6,7].map(n=>ep(n).length),[75,26,29,16,21,39,10]);
+ assert.deepEqual(Array.from(ep(2).slice(-7),m=>m.id),[20,22,23,24,25,26,21].map(n=>'EP2-0'+n));
+ assert.deepEqual(['輝く羽','雫の欠片'].map(name=>data.items.find(i=>i.name===name&&i.ep==='EP1').qty),[10,2]);
+ assert(ep(4).some(m=>m.steps.join().includes('ゲートキーパーLv360')));
+ assert.deepEqual([1,2,3,4].map(n=>row('EP6-00'+n).title),['地下聖堂の記憶','決意','蠱惑の門番','誓い']);
+ assert.equal(data.retiredChapterIds.length,10);
+ assert(data.retiredChapterIds.every(id=>!row(id)));
+ assert.deepEqual(Array.from(data.missions.filter(m=>m.exp==null),m=>m.title),['闇の領域','降誕']);
+ assert.equal(ep(7).at(-1).title,'巡る縁に導かれ');
+ assert(!/https?:/.test(JSON.stringify(data)));
 });
