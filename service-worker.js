@@ -1,9 +1,9 @@
 "use strict";
-importScripts("./js/config-v3.0.115.js");
+importScripts("./js/config-v3.0.116.js");
 const CACHE_NAME = `irunadb-v${IRUNA_CONFIG.APP_VERSION.replaceAll(".", "-")}`;
 const APP_SHELL = [
   "./", "./index.html", "./css/style.css",
-  "./js/config-v3.0.115.js", "./js/utils.js", "./js/api.js",
+  "./js/config-v3.0.116.js", "./js/utils.js", "./js/api.js",
   "./data/catalog.js", "./data/production-2026-12-09.js", "./js/catalog-model.js", "./js/catalog.js", "./js/lookup.js", "./css/lookup.css", "./data/forge.js", "./css/catalog.css", "./css/navigation.css", "./js/navigation.js", "./js/environment.js", "./js/environment-ui.js", "./js/ui.js", "./js/modal.js", "./data/build-verified-effects.js", "./data/item-sources-112.js", "./js/item-sources.js", "./js/app-v3.0.55.js", "./js/theme.js",
   "./css/references.css", "./js/reference-links-model.js", "./js/reference-links.js", "./js/skill-effect-guide.js", "./data/skill-adjustments-v3.0.86.js", "./data/skill-supplement-v3.0.85.js",
   "./data/skills.js", "./data/missions.js", "./data/skill-quests.js",

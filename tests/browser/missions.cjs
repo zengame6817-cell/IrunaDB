@@ -17,7 +17,7 @@ const offline=process.argv[2]==='file';
 await p.goto(offline?require('url').pathToFileURL(path.resolve('../IrunaDB-Dev/IrunaDB-MS-115.html')).href:(process.argv[2]||'http://127.0.0.1:'+server.address().port+'/')+'index.html?check='+Date.now()+'#build',{waitUntil:'domcontentloaded',timeout:45000});
 
 await p.waitForSelector('[data-slot-pick="weapon"]',{state:'attached',timeout:45000});
-assert.equal(await p.evaluate(()=>IRUNA_CONFIG.APP_VERSION),offline?'3.0.115-dev.1':'3.0.115');
+assert.equal(await p.evaluate(()=>IRUNA_CONFIG.APP_VERSION),offline?'3.0.115-dev.1':require('node:fs').readFileSync('index.html','utf8').match(/config-v([0-9.]+)\.js/)[1]);
 const click=async s=>p.locator(s).first().click(),tab=v=>p.locator('[data-view="'+v+'"]').first().evaluate(e=>e.click()),txt=s=>p.locator(s).first().innerText(),pause=()=>p.waitForTimeout(400);
 const fit=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(w<=1,'overflow '+w)};
 

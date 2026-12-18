@@ -9,11 +9,11 @@ test('daily full scan survives a delayed runner and unknown previous metadata',(
  assert(!needsFullScan({scan:{lastFullScan:'2026-11-12T19:37:00Z'}},new Date('2026-11-12T21:00:00Z')));
  const workflow=fs.readFileSync(path.join(root,'.github/workflows/update-calendar.yml'),'utf8');assert.match(workflow,/37 19 \* \* \*/);assert.match(workflow,/node tools\/update-calendar.cjs --full/);
 });
-test('requests allow only the two collection endpoints and refuse redirects',async()=>{
+test('requests allow only the official notice endpoint and refuse redirects',async()=>{
  const {officialURL,request}=require('../tools/update-calendar.cjs');
  for(const url of ['https://evil.example/information','https://android.iruna.jp.evil.example/information','https://user:pass@android.iruna.jp/information','https://android.iruna.jp:444/information','file:///etc/passwd','http://android.iruna.jp/information'])assert.throws(()=>officialURL(url));
  assert.equal(officialURL('https://android.iruna.jp/information?page=3'),'https://android.iruna.jp/information?page=3');
- const old=global.fetch;try{global.fetch=async(url,options)=>{assert.equal(options.redirect,'error');return {ok:true,text:async()=> 'x'.repeat(501)};};assert.equal((await request('http://irunablog.iruna.jp/?feed=rss2')).length,501);}finally{global.fetch=old;}
+ const old=global.fetch;try{global.fetch=async(url,options)=>{assert.equal(options.redirect,'error');return {ok:true,text:async()=> 'x'.repeat(501)};};assert.throws(()=>officialURL('http://irunablog.iruna.jp/?feed=rss2'));assert.equal((await request('https://android.iruna.jp/information')).length,501);}finally{global.fetch=old;}
 });
 test('invalid dates, duplicate IDs and unsafe sources cannot replace the last saved calendar',()=>{
  const {saveCalendar}=require('../tools/update-calendar.cjs'),os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'iruna-calendar-')),file=path.join(dir,'calendar.json');
@@ -50,7 +50,7 @@ test('Japanese-time status respects times and does not keep missing end dates ac
 });
 test('source failures stop collection before any data is replaced',async()=>{await assert.rejects(collect({fetchText:async()=>{throw Error('offline');}}),/offline/);});
 test('stored year coverage and calendar shell validate, with no arbitrary source URLs',()=>{
- const data=JSON.parse(fs.readFileSync(path.join(root,'data/calendar.json')));assert.equal(M.validate(data),data);assert(data.events.length>300);assert(data.monthlyCoverage.length>=13);assert(data.scan.notices>1000||data.scan.mode==='incremental');assert(data.events.some(e=>e.category==='レイド'));assert(data.events.some(e=>!e.startTime));assert.equal(new Set(data.events.map(e=>e.id)).size,data.events.length);
+ const data=JSON.parse(fs.readFileSync(path.join(root,'data/calendar.json')));assert.equal(M.validate(data),data);assert(data.events.length>300);assert.deepEqual(data.monthlyCoverage,[...new Set(data.events.filter(e=>e.sources.some(s=>s.kind==='monthly')).map(e=>e.referenceMonth))].sort());assert(data.scan.notices>1000||data.scan.mode==='incremental');assert(data.events.some(e=>e.category==='レイド'));assert(data.events.some(e=>!e.startTime));assert.equal(new Set(data.events.map(e=>e.id)).size,data.events.length);
  const bad=structuredClone(data);bad.events[0].sources[0].url='javascript:alert(1)';assert.throws(()=>M.validate(bad));for(const f of ['js/calendar.js','js/calendar-model.js'])new vm.Script(fs.readFileSync(path.join(root,f),'utf8'));
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');assert(html.includes('data-view="calendar"'));for(const f of ['js/calendar.js','js/calendar-model.js','css/calendar.css']){assert(html.includes(f));assert(sw.includes(f));}
 });
@@ -116,4 +116,24 @@ test('monthly shop summary is replaced only when all three official grant period
  assert.equal(anniversary.title,'アニバーサリーセット無料アイテム配布');
  assert.deepEqual(resolveFreeGrants([summary,...grants]),[summary,...grants]);
  assert.deepEqual(resolveFreeGrants([summary,...grants,anniversary]),[...grants,anniversary]);
+});
+
+test('notice-only collection crosses January without a new monthly blog post',async()=>{
+ const monthly={...source,kind:'monthly',url:'http://irunablog.iruna.jp/?p=1'};
+ const saved=event({referenceMonth:'2026-10',sources:[monthly]});
+ const previous={...require('../data/calendar.json'),events:[saved]};
+ const fetchText=async url=>{
+  assert.equal(new URL(url).hostname,'android.iruna.jp');
+  const page=Number(new URL(url).searchParams.get('page')||1);
+  const month=page===1?1:page===2?12:Math.max(1,14-page);
+  const md=month+'月17日';
+  return ('<h3 class="sub">取得経験値50%アップキャンペーン('+md+' 15:00)</h3>■開催日時<br>開始:'+md+'20:00~<br>終了:'+md+'21:59まで</section>').repeat(5);
+ };
+ const d=await collect({now:new Date('2027-01-18T00:00:00Z'),full:true,previous,fetchText});
+ M.validate(d);
+ assert.deepEqual(d.monthlyCoverage,['2026-10']);
+ assert(d.events.some(e=>e.title===saved.title));
+ assert(d.events.some(e=>e.startDate==='2027-01-17'));
+ assert(d.events.every(e=>e.startDate>=d.coverageStart));
+ assert.equal(previous.events[0],saved);
 });
