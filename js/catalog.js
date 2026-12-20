@@ -224,6 +224,52 @@
     window.IrunaModal.close();show("forge");renderForge();$("forgeSearch").focus({preventScroll:true});
   });
   renderForge();
+  // Resolve acquisition links from registered drop and spawn IDs, never from name alone.
+  function modalSourceLinks(item,lines){
+    const id=item["アイテムID"], related=model.relatedItemIds(data,id);
+    const drops=data.drops.filter(d=>active(d)&&(related.has(d["アイテムID"])||sources.same(d["アイテムID"],id))&&monsters.has(d["モンスターID"])&&active(monsters.get(d["モンスターID"])));
+    const candidates=[...new Set(drops.map(d=>d["モンスターID"]))].map(mid=>{
+      const mob=monsters.get(mid), places=[...new Set(data.spawns.filter(s=>active(s)&&s["モンスターID"]===mid&&maps.has(s["マップID"])&&active(maps.get(s["マップID"]))).map(s=>s["マップID"]))].map(mid=>maps.get(mid));
+      const lv=mob["Lv下限"]===""?"":` Lv${mob["Lv下限"]}${mob["Lv上限"]!==mob["Lv下限"]?"～"+mob["Lv上限"]:""}`;
+      return {mid,mob,places,lv};
+    });
+    const norm=s=>String(s??"").normalize("NFKC").replace(/\s+/g,"").replace(/lv\./gi,"lv").toLowerCase();
+    const mapLabel=m=>[m["マップ名"],m["エリア"],m["階層"]].filter(Boolean).join(" / ");
+    const sourceButton=(attr,value,label)=>`<button type="button" class="catalog-link" ${attr}="${esc(value)}" data-source-item="${esc(id)}">${esc(label)}</button>`;
+    const mobLink=(c,label)=>sourceButton("data-monster",c.mid,label||c.mob["名前"]+c.lv+(candidates.filter(x=>x.mob["名前"]===c.mob["名前"]).length>1&&c.places.length?"（"+c.places.map(mapLabel).join("、")+"）":""));
+    const lineCandidates=l=>{
+      const mids=new Set(drops.filter(d=>["ドロップ",monsters.get(d["モンスターID"])["名前"],d["難易度"],d["条件"]].filter(Boolean).join(" · ")===l).map(d=>d["モンスターID"]));
+      return candidates.filter(c=>mids.has(c.mid));
+    };
+    const row=label=>[...$("modalDetails").querySelectorAll("dt")].find(el=>el.textContent===label)?.nextElementSibling;
+    const acquisition=row("入手先");
+    if(acquisition&&candidates.length){
+      const value=String(item["入手先"]||"");
+      const raw=norm(value.replace(/^ドロップ\s*[·・：:]\s*/,""));
+      let matches=candidates.filter(c=>raw===norm(c.mob["名前"])||raw===norm(c.mob["名前"]+c.lv));
+      // When a source already specifies a map, use that to distinguish same-name monsters.
+      if(matches.length>1&&item["マップ"]){
+        const narrowed=matches.filter(c=>c.places.some(m=>norm(m["マップ名"])===norm(item["マップ"])));
+        if(narrowed.length)matches=narrowed;
+      }
+      if(matches.length===1)acquisition.innerHTML=mobLink(matches[0],value);
+      else if(matches.length>1)acquisition.innerHTML=matches.map(c=>mobLink(c)).join(" / ");
+    }
+    const mapRow=row("マップ");
+    if(mapRow&&candidates.length){
+      const value=String(item["マップ"]||""), found=[...new Map(candidates.flatMap(c=>c.places).filter(m=>norm(m["マップ名"])===norm(value)||norm(mapLabel(m))===norm(value)).map(m=>[m["マップID"],m])).values()];
+      if(found.length)mapRow.innerHTML=found.map(m=>sourceButton("data-map",m["マップID"],found.length===1?value:mapLabel(m))).join(" / ");
+    }
+    const linkedIds=new Set();
+    const entries=lines.map(l=>{
+      const matches=lineCandidates(l);if(!matches.length)return publicNote(l);
+      matches.forEach(c=>linkedIds.add(c.mid));
+      return "ドロップ · "+matches.map(c=>mobLink(c)).join(" / ")+publicNote(l.split(" · ").slice(2).join(" · ")).replace(/^(.+)$/," · $1");
+    });
+    // Also show registered rows which were not included in the text summary.
+    for(const c of candidates)if(!linkedIds.has(c.mid))entries.push("ドロップ · "+mobLink(c)+(drops.filter(d=>d["モンスターID"]===c.mid).every(d=>/未確認|要確認/.test(d["確認状態"]||""))?"（入手先未確認）":""));
+    return entries;
+  }
   window.IrunaCatalog = {setEquipmentData(rows,attributes){locations.setEquipmentData(rows,attributes);window.IrunaLookup.init(data,rows,forgeRows);window.IrunaReferences?.setEquipmentData(rows);forgeItems=new Map([...items,...rows.map(row=>[row["アイテムID"],row])]);renderForge();},decorateModal(item) {
     window.IrunaLookup.decorate(item);
     window.IrunaEventLinks?.decorate(item,$("modalEffectArea"));
@@ -232,15 +278,15 @@
     const outputs=data.results.filter(m => active(m) && sources.same(m["完成アイテムID"],id));
     const wiki=window.IrunaWikiData?.evidence.get(id);
     const forge=forgeRows.filter(row=>forgeRelated(row,id));
-    const lines=sources.list(id);
+    const lines=sources.list(id),linkedSources=modalSourceLinks(item,lines);
     if(item.reviewId){
       const note=document.createElement("p");
       note.textContent="強化段階・性能を照合中（"+item.reviewId+"）。未確認のため統合を保留しています。";
       $("modalEffectArea").appendChild(note);
     }
-    if(!lines.length&&!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
+    if(!linkedSources.length&&!items.has(id)&&!uses.length&&!outputs.length&&!wiki&&!forge.length&&!/強化/.test(item["名前"]))return;
     const panel=document.createElement("section");panel.className="catalog-modal-links";
-    panel.innerHTML=`<h3>入手先・生産</h3>${lines.length>1||lines.length&&!item.入手先?.startsWith(lines[0])?"<ul>"+lines.map(l=>"<li>"+publicNote(l)+"</li>").join("")+"</ul>":""}${items.has(id)||sources.manual.some(r=>sources.same(r.id,id))?button("data-drop-item",id,"入手先を調べる"):""}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;
+    panel.innerHTML=`<h3>入手先・生産</h3>${linkedSources.length?"<ul>"+linkedSources.map(l=>"<li>"+l+"</li>").join("")+"</ul>":""}${items.has(id)||sources.manual.some(r=>sources.same(r.id,id))?button("data-drop-item",id,"入手先を調べる"):""}<ul>${[...new Set([...uses,...outputs].map(m=>m["レシピID"]))].map(r => `<li>${button("data-recipe",r,data.recipes.find(x=>x["レシピID"]===r)["レシピ名"])}</li>`).join("")}</ul>`;
     if(linked){
       const relation=document.createElement("p");
       relation.innerHTML="同名の登録を参照 · "+button("data-item",linked,name(linked)+"（"+items.get(linked).分類+"）")+" "+button("data-drop-item",linked,"入手先");

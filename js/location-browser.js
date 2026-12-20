@@ -71,7 +71,7 @@ window.IrunaLocationsBrowser = (() => {
     }
     function back(viaBrowser=false){
       if(!viaBrowser&&history.length&&window.history?.state?.irunaTrail===trail&&window.history?.state?.step===history.length){window.history.back();return;}
-      const prev=history.pop();if(!prev){search(true);return;}route=prev.route;visible=prev.visible;$('dropSearch').value=prev.query;filterIds.forEach((id,i)=>$(id).value=prev.filters[i]);syncMapSelection(prev.area,prev.map);render();if(prev.origin){window.IrunaCatalogBridge.show(prev.origin.view);requestAnimationFrame(()=>{window.scrollTo({top:prev.origin.scroll,behavior:'instant'});if(prev.origin.focus?.isConnected)prev.origin.focus.focus({preventScroll:true});});return;}window.scrollTo({top:prev.scroll,behavior:"instant"});$('dropSearch').focus({preventScroll:true});}
+      const prev=history.pop();if(!prev){search(true);return;}route=prev.route;visible=prev.visible;$('dropSearch').value=prev.query;filterIds.forEach((id,i)=>$(id).value=prev.filters[i]);syncMapSelection(prev.area,prev.map);render();if(prev.origin){window.IrunaCatalogBridge.show(prev.origin.view);requestAnimationFrame(()=>{window.scrollTo({top:prev.origin.scroll,behavior:'instant'});if(prev.origin.modalItem&&window.IrunaCatalogBridge.openItem(prev.origin.modalItem)){document.querySelector('#detailModal .modal-sheet').scrollTop=prev.origin.modalScroll;}else if(prev.origin.focus?.isConnected)prev.origin.focus.focus({preventScroll:true});});return;}window.scrollTo({top:prev.scroll,behavior:"instant"});$('dropSearch').focus({preventScroll:true});}
     function search(clear=false){route={kind:'list'};visible=50;history.length=0;if(clear){$('dropSearch').value='';clearFilters();}render();}
     function detail(){
       nav.innerHTML=route.kind==='list'?'':`<button type="button" class="button button-secondary" data-location-back>← ${history.at(-1)?.origin?.view==="craft"?"生産に戻る":"戻る"}</button><button type="button" class="button button-secondary" data-location-list>一覧・全体検索へ</button>`;
@@ -159,7 +159,11 @@ window.IrunaLocationsBrowser = (() => {
     }
     document.addEventListener('click',event=>{
       const b=event.target.closest('[data-monster-drops],[data-map],[data-location-back],[data-location-list]');if(!b)return;
-      if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monsterDrops)navigate('monster',b.dataset.monsterDrops);else navigate('map',b.dataset.map,b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null);
+      if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monsterDrops)navigate('monster',b.dataset.monsterDrops);else {
+        const view=document.querySelector('.app-view.is-active')?.id.slice(5);
+        const origin=b.dataset.sourceItem&&view?{view,scroll:window.scrollY,focus:b,modalItem:b.dataset.sourceItem,modalScroll:b.closest('.modal-sheet')?.scrollTop||0}:b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null;
+        navigate('map',b.dataset.map,origin);
+      }
     });
     return {render,navigate,search,setEquipmentData(rows,attributes){for(const item of rows)items.set(item.アイテムID,item);equipmentElements=elements.equipmentIndex(rows,attributes);render();}};
   }

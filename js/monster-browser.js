@@ -29,7 +29,7 @@
       const rows=filter(monsters,filters(),spawns,elements),panel=$('monsterDetail');panel.hidden=!selected;$('monsterList').hidden=Boolean(selected);
       $('monsterCount').textContent=selected?'モンスター詳細':`該当${rows.length}件 / 登録${monsters.length}件（名前${new Set(monsters.map(m=>m['名前'])).size}種類） · ${Math.min(visible,rows.length)}件を表示`;
       if(selected){const m=byId.get(selected),groups=window.IrunaCatalogModel.groupDrops(data,drops.get(selected)||[]);
-        panel.innerHTML=`<div class="catalog-actions">${origin?`<button type="button" class="button button-secondary" data-monster-origin>← ${origin.view==='drops'?'ドロップ情報に戻る':origin.view==='lookup'?'逆引き・周回リストに戻る':'前の画面に戻る'}</button>`:''}<button type="button" class="button button-secondary" data-monster-back>← モンスター一覧へ戻る</button></div><h3>${esc(m['名前'])} ${esc(level(m))}</h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p><h4>出現場所</h4><p>${places(selected)}</p><h4>ドロップ</h4>${origin?.view==='drops'?'':`<button type="button" class="button button-secondary" data-monster-drops="${esc(selected)}">ドロップ情報を開く</button>`}<ul>${groups.map(g=>{const id=g[0]['アイテムID'];return `<li><button type="button" class="catalog-link" data-item="${esc(id)}">${esc(items.get(id)?.['名前']||id)}</button></li>`;}).join('')||`<li>${m['確認状態']==='ドロップなし確認'?'ドロップなし':'ドロップ情報は未登録です。'}</li>`}</ul>`;return;}
+        panel.innerHTML=`<div class="catalog-actions">${origin?`<button type="button" class="button button-secondary" data-monster-origin>← ${origin.modalItem?'アイテム詳細に戻る':origin.view==='drops'?'ドロップ情報に戻る':origin.view==='lookup'?'逆引き・周回リストに戻る':'前の画面に戻る'}</button>`:''}<button type="button" class="button button-secondary" data-monster-back>← モンスター一覧へ戻る</button></div><h3>${esc(m['名前'])} ${esc(level(m))}</h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p><h4>出現場所</h4><p>${places(selected)}</p><h4>ドロップ</h4>${origin?.view==='drops'?'':`<button type="button" class="button button-secondary" data-monster-drops="${esc(selected)}">ドロップ情報を開く</button>`}<ul>${groups.map(g=>{const id=g[0]['アイテムID'];return `<li><button type="button" class="catalog-link" data-item="${esc(id)}">${esc(items.get(id)?.['名前']||id)}</button></li>`;}).join('')||`<li>${m['確認状態']==='ドロップなし確認'?'ドロップなし':'ドロップ情報は未登録です。'}</li>`}</ul>`;return;}
       panel.replaceChildren();$('monsterList').innerHTML=rows.slice(0,visible).map(m=>`<article class="catalog-card" data-monster-card="${esc(m['モンスターID'])}"><h3><button type="button" class="catalog-link" data-monster-open="${esc(m['モンスターID'])}">${esc(m['名前'])} ${esc(level(m))}</button></h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p><p>${places(m['モンスターID'])}</p><p>ドロップ：${(drops.get(m['モンスターID'])||[]).length?'登録あり':m['確認状態']==='ドロップなし確認'?'なし確認':'未登録'}</p></article>`).join('')||'<p class="catalog-empty">条件に合うモンスターがありません。</p>';
       if(rows.length>visible){const more=document.createElement('button');more.type='button';more.className='button button-secondary';more.dataset.moreMonsters='';more.textContent=`次の${Math.min(50,rows.length-visible)}件を表示`;more.addEventListener('click',()=>{const old=visible;visible+=50;render();const card=$('monsterList').querySelectorAll('[data-monster-card]')[old];card.tabIndex=-1;card.focus();});$('monsterList').append(more);}
     }
@@ -42,7 +42,7 @@
       else {
         savedScroll=0;
         const view=document.querySelector('.app-view.is-active')?.id.slice(5);
-        if(view&&view!=='monsters')origin={view,scroll:window.scrollY,focus:source};
+        if(view&&(view!=='monsters'||source.dataset.sourceItem))origin={view,scroll:window.scrollY,focus:source,modalItem:source.dataset.sourceItem,previousSelected:selected,modalScroll:source.closest('.modal-sheet')?.scrollTop||0};
       }
       selected=id;window.IrunaModal?.close();render();
       if(source)window.IrunaCatalogBridge.show('monsters');
@@ -51,8 +51,8 @@
     $('view-monsters').addEventListener('click',event=>{
       const button=event.target.closest('[data-monster-open],[data-monster-back],[data-monster-origin]');if(!button)return;
       if(button.hasAttribute('data-monster-origin')&&origin){
-        const previous=origin;origin=null;render();window.IrunaCatalogBridge.show(previous.view);
-        requestAnimationFrame(()=>{window.scrollTo({top:previous.scroll,behavior:'instant'});if(previous.focus?.isConnected)previous.focus.focus({preventScroll:true});});
+        const previous=origin;origin=null;if(previous.view==='monsters')selected=previous.previousSelected;render();window.IrunaCatalogBridge.show(previous.view);
+        requestAnimationFrame(()=>{window.scrollTo({top:previous.scroll,behavior:'instant'});if(previous.modalItem&&window.IrunaCatalogBridge.openItem(previous.modalItem)){document.querySelector('#detailModal .modal-sheet').scrollTop=previous.modalScroll;}else if(previous.focus?.isConnected)previous.focus.focus({preventScroll:true});});
       }else if(button.hasAttribute('data-monster-back')){
         selected='';origin=null;render();window.scrollTo({top:savedScroll,behavior:'instant'});$('monsterSearch').focus({preventScroll:true});
       }else open(button.dataset.monsterOpen);
