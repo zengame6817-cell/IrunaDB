@@ -80,7 +80,7 @@ window.IrunaLocationsBrowser = (() => {
         const mob=monsters.get(route.id);
         panel.innerHTML=`<p class="catalog-note">モンスター詳細</p><h3>${esc(mob['名前'])} <span>${esc(lv(mob))}</span></h3>
           <dl class="location-facts"><dt>属性</dt><dd>${esc(mob['属性']||'未確認')}</dd><dt>種別</dt><dd>${esc(mob['種別']||'未確認')}</dd></dl>
-          <h4>出現場所</h4><p>${mapLinks(route.id)}</p>${monsterDrops(route.id)}`;
+          <button type="button" class="button button-secondary" data-monster="${esc(route.id)}">モンスター詳細を開く</button><h4>出現場所</h4><p>${mapLinks(route.id)}</p>${monsterDrops(route.id)}`;
       } else if(route.kind==='map'){
         const map=maps.get(route.id),ids=[...new Set(spawns.filter(s=>s['マップID']===route.id).map(s=>s['モンスターID']))];
         ids.sort((a,b)=>(monsters.get(a)['Lv下限']||0)-(monsters.get(b)['Lv下限']||0)||monsters.get(a)['名前'].localeCompare(monsters.get(b)['名前'],'ja'));
@@ -158,8 +158,8 @@ window.IrunaLocationsBrowser = (() => {
       }
     }
     document.addEventListener('click',event=>{
-      const b=event.target.closest('[data-monster],[data-map],[data-location-back],[data-location-list]');if(!b)return;
-      if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monster)navigate('monster',b.dataset.monster);else navigate('map',b.dataset.map,b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null);
+      const b=event.target.closest('[data-monster-drops],[data-map],[data-location-back],[data-location-list]');if(!b)return;
+      if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monsterDrops)navigate('monster',b.dataset.monsterDrops);else navigate('map',b.dataset.map,b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null);
     });
     return {render,navigate,search,setEquipmentData(rows,attributes){for(const item of rows)items.set(item.アイテムID,item);equipmentElements=elements.equipmentIndex(rows,attributes);render();}};
   }
