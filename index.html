@@ -552,7 +552,8 @@ body.light-mode .calculation-card {
                   <button class="button button-secondary compact-button" type="button" data-partial-reset="skills">リセット</button>
                 </div>
               </header>
-              <p class="summary-note">パッシブは自動適用、バフ・継続効果はON/OFFできます。</p>
+              <p class="summary-note">「自動」は常時適用。「計算対象外」は選択を保存できますが、合計能力には加算しません。</p>
+              <input type="search" id="skillNameSearch" placeholder="スキル名で絞り込み" aria-label="ビルドのスキル名検索" style="width:100%;margin-bottom:10px">
               <div id="skillSelections" class="skill-selections"><div class="state-card">職業を選択してください。</div></div>
             </section>
 
@@ -958,7 +959,7 @@ body.light-mode .calculation-card {
             <label class="sq-select-label"><span>職業</span><select id="sqJobSelect"></select></label>
             <label class="mission-search"><span>検索</span><input id="sqSearchInput" type="search" placeholder="スキル名・クエスト名・素材・討伐対象"></label>
             <label class="sq-select-label"><span>Lv上限</span>
-              <select id="sqLevelFilter"><option value="999">すべて</option><option value="100">100まで</option><option value="140">140まで</option><option value="160">160まで</option><option value="180">180まで</option><option value="200">200まで</option><option value="220">220まで</option><option value="240">240まで</option><option value="260">260まで</option><option value="280">280まで</option><option value="300">300まで</option><option value="320">320まで</option><option value="340">340まで</option><option value="360">360まで</option></select>
+              <select id="sqLevelFilter"><option value="999">すべて</option><option value="100">100まで</option><option value="140">140まで</option><option value="160">160まで</option><option value="180">180まで</option><option value="200">200まで</option><option value="220">220まで</option><option value="240">240まで</option><option value="260">260まで</option><option value="280">280まで</option><option value="300">300まで</option><option value="320">320まで</option><option value="340">340まで</option><option value="360">360まで</option><option value="380">380まで</option></select>
             </label>
             <label class="sq-select-label"><span>入手方法</span><select id="sqAcqFilter"><option value="all">すべて</option><option value="quest">クエスト</option><option value="shop">スキル書購入</option><option value="drop">ドロップ・その他</option><option value="transfer">転職時入手</option></select></label>
             <label class="mission-toggle"><input id="sqHideCompleted" type="checkbox"> 習得済みを隠す</label>
@@ -1178,7 +1179,7 @@ body.light-mode .calculation-card {
     </section>
   </div>
 
-  <script src="./js/config-v3.0.117.js?v=3.0.117"></script>
+  <script src="./js/config-v3.0.118.js?v=3.0.118"></script>
   <script src="./js/tasks-model.js?v=3.0.78"></script>
   <script src="./js/environment.js?v=3.0.97"></script>
   <script src="./js/item-memo.js?v=3.0.72"></script>
@@ -1191,15 +1192,15 @@ body.light-mode .calculation-card {
   <script src="./js/reference-links-model.js?v=3.0.112"></script>
   <script src="./js/reference-links.js?v=3.0.112"></script>
   <script src="./data/skill-adjustments-v3.0.86.js?v=3.0.86"></script>
-  <script src="./js/skill-effect-guide.js?v=3.0.86"></script>
+  <script src="./js/skill-effect-guide.js?v=3.0.118"></script>
 <script src="./data/missions.js?v=3.0.115"></script>
-  <script src="./data/skill-quests.js?v=3.0.37"></script>
+  <script src="./data/skill-quests.js?v=3.0.118"></script>
 <script src="./js/missions.js?v=3.0.115"></script>
   <script src="./data/event-guides.js?v=3.0.110"></script>
   <script src="./data/event-loot.js?v=3.0.110"></script>
   <script src="./js/event-guides-model.js?v=3.0.101"></script>
   <script src="./js/event-guides.js?v=3.0.110"></script>
-  <script src="./js/skill-quests.js?v=3.0.86"></script>
+  <script src="./js/skill-quests.js?v=3.0.118"></script>
   <script src="./data/catalog.js?v=3.0.110"></script>
   <script src="./data/production-2026-12-09.js?v=3.0.113"></script>
   <script src="./data/locations.js?v=3.0.72"></script>
@@ -1225,7 +1226,8 @@ body.light-mode .calculation-card {
   <script src="./data/build-verified-effects.js?v=3.0.108"></script>
   <script src="./data/item-sources-112.js?v=3.0.112"></script>
   <script src="./js/item-sources.js?v=3.0.112"></script>
-  <script src="./js/app-v3.0.55.js?v=3.0.114"></script>
+  <script src="./js/skill-coverage.js?v=3.0.118"></script>
+  <script src="./js/app-v3.0.55.js?v=3.0.118"></script>
 
   <script src="./js/lookup.js?v=3.0.114"></script>
   <script src="./js/catalog.js?v=3.0.114"></script>
@@ -1250,3 +1252,4 @@ window.addEventListener("DOMContentLoaded", () => {
   <script src="./js/tasks-transfer.js?v=3.0.78"></script>
 </body>
 </html>
+

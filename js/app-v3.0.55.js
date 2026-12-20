@@ -586,21 +586,9 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     const data = verified ? {...master, effects: [...master.effects, ...verified.skillEffects], conditions: [...master.conditions, ...verified.skillConditions]} : master;
     if (Array.isArray(data.jobs) && data.jobs.length) state.jobs = data.jobs.map(job => ({ ...job }));
     context.skillsByJob.clear(); context.petSkills = []; context.skillEffectsBySkill.clear(); context.skillConditionMap.clear();
-    const buildReflectSkillIds = new Set(
-      (Array.isArray(data.effects) ? data.effects : [])
-        .filter(effect => String(effect["ビルド反映"] || "").toUpperCase() === "TRUE" && String(effect["有効"] || "TRUE").toUpperCase() !== "FALSE")
-        .map(effect => String(effect["スキルID"] || ""))
-        .filter(Boolean)
-    );
     data.skills.forEach(skill => {
-      // v2.9.18: 未分類でも「ビルド反映=TRUE」の効果を持つスキルは表示・反映対象にする。
-      // 効果未登録の未分類スキルは従来どおり除外し、未確定値を合計能力へ混ぜない。
-      const skillId = String(skill["スキルID"] || "");
-      const isUncategorized = String(skill["カテゴリ"] || "").trim() === "未分類";
-      const isMonkSkill = String(skill["職業ID"] || "") === "JOB010";
-      // v3.0.46: モンクは効果未登録/ビルド反映FALSEでもスキル一覧には表示する。
-      // 表示可否と合計能力への反映可否を分離し、他JOBの従来挙動は維持する。
-      if (isUncategorized && !buildReflectSkillIds.has(skillId) && !isMonkSkill) return;
+      if (String(skill.有効).toUpperCase()==="FALSE") return;
+      const skillId = String(skill.スキルID || "");
       const isPet = String(skill["カテゴリ"] || "").includes("ペットスキル");
       if (isPet) {
         context.petSkills.push(skill);
@@ -616,9 +604,16 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     data.conditions.forEach(cond => { const gid=String(cond["条件グループID"]||""); if(!context.skillConditionMap.has(gid)) context.skillConditionMap.set(gid,[]); context.skillConditionMap.get(gid).push(cond); });
   }
 
+  const skillSearch=document.getElementById("skillNameSearch");
+  let lastSkillJob;
+  skillSearch?.addEventListener("input",renderSkills);
   function renderSkills() {
     if (!skillSelections) return;
     const jobId = String(state.status.jobId || "");
+    if(lastSkillJob!==jobId && skillSearch)skillSearch.value="";
+    lastSkillJob=jobId;
+    const normalizeSkill=v=>String(v||"").normalize("NFKC").toLowerCase().replace(/[\s・]/g,"").replace("ガダル","カダル").replace("情熱の歌","熱情の歌");
+    const query=normalizeSkill(skillSearch?.value);
     const list = [...(context.skillsByJob.get(jobId) || [])]
       .sort((x, y) => Number(x["表示順"] || 999) - Number(y["表示順"] || 999));
     if (!jobId) {
@@ -636,6 +631,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     list.forEach(skill => {
       const category = String(skill["カテゴリ"] || "その他");
       const skillName = String(skill["スキル名"] || skill["選択肢名"] || skill["スキルID"] || "スキル");
+      if(query&&!normalizeSkill(skillName).includes(query))return;
       if (!categories.has(category)) categories.set(category, new Map());
       const names = categories.get(category);
       if (!names.has(skillName)) names.set(skillName, []);
@@ -646,18 +642,20 @@ function formatDisplayNumber(value, maxDecimals = 2) {
     const defaultRow = rows => rows.find(row => String(row["初期選択"] || "").toUpperCase() === "TRUE") || rows[rows.length - 1] || rows[0];
 
     const cardFor = (skillName, rows) => {
+      if(rows.every(r=>/^Lv\d+$/.test(r.選択肢名)))rows.sort((a,b)=>Number(a.選択肢名.slice(2))-Number(b.選択肢名.slice(2)));
       const active = selectedRow(rows);
-      const chosen = active || defaultRow(rows);
+      const calculated = rows.filter(row=>!row.referenceOnly);
+      const chosen = active || defaultRow(calculated.length ? calculated : rows);
       const mode = String(chosen?.["選択方式"] || rows[0]?.["選択方式"] || "CHECK");
       const isAuto = rows.some(row => String(row["選択方式"] || "") === "AUTO");
       const isOn = isAuto || Boolean(active);
-      const hasChoices = rows.length > 1 || mode === "LEVEL" || mode === "RADIO";
-      const description = String(chosen?.["説明文"] || chosen?.["特殊効果"] || rows[0]?.["説明文"] || rows[0]?.["特殊効果"] || "");
+      const hasChoices = !isAuto && (rows.length > 1 || (!chosen.referenceOnly && (mode === "LEVEL" || mode === "RADIO")));
+      const description = (chosen.referenceOnly ? "【計算対象外】" : "") + String(chosen?.["説明文"] || chosen?.["特殊効果"] || rows[0]?.["説明文"] || rows[0]?.["特殊効果"] || "");
       const safeName = encodeURIComponent(skillName);
       const options = rows.map(row => {
         const id = String(row["スキルID"] || "");
         const label = String(row["選択肢名"] || row["適用Lv"] || row["最大Lv"] || skillName);
-        return `<option value="${escapeHtml(id)}" ${String(chosen?.["スキルID"] || "") === id ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        return `<option value="${escapeHtml(id)}" ${String(chosen?.["スキルID"] || "") === id ? "selected" : ""}>${escapeHtml(label)}${row.referenceOnly ? "（計算対象外）" : ""}</option>`;
       }).join("");
 
       return `<article class="skill-card ${isOn ? "is-active" : ""} ${isAuto ? "skill-auto" : ""}">
@@ -676,6 +674,7 @@ function formatDisplayNumber(value, maxDecimals = 2) {
       `<section class="skill-group"><h4>${escapeHtml(category)}</h4><div class="skill-card-list">${[...names].map(([name, rows]) => cardFor(name, rows)).join("")}</div></section>`
     ).join("");
 
+    if(!categories.size)skillSelections.innerHTML='<div class="state-card">一致するスキルがありません。</div>';
     const rowsForName = encoded => {
       const name = decodeURIComponent(String(encoded || ""));
       return list.filter(row => String(row["スキル名"] || row["選択肢名"] || row["スキルID"] || "") === name);
@@ -5234,3 +5233,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }));
 });
+
