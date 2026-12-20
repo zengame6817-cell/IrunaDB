@@ -26,7 +26,7 @@
       remove.addEventListener("click",() => save(rows.filter(r=>r.id!==row.id)));
       li.append(label,remove); list.appendChild(li);
     }
-    if (!rows.length) { const li = document.createElement("li");li.textContent = "まだメモはありません。名前を入力するか、レシピの素材から追加できます。";list.appendChild(li); }
+    if (!rows.length) { const li = document.createElement("li");li.textContent = "まだメモはありません。名前を入力するか、生産レシピや素材から追加できます。";list.appendChild(li); }
     input.disabled = !writable; dialog.querySelector("[type=submit]").disabled = !writable;
     dialog.querySelector("#itemMemoClearDone").disabled = !writable || !rows.some(r=>r.done);
   }
@@ -46,6 +46,25 @@
     const next = match ? rows.map(r=>r===match?{...r,done:false}:r) : [...rows,{id:crypto.randomUUID(),name,done:false}];
     const ok = save(next); if (ok) message.textContent = `「${name}」をメモに追加しました。`; return ok;
   }
+  // Keep existing memo rows (including their completed checks) and save the batch once.
+  function addMany(names) {
+    if (!Array.isArray(names) || !names.length || names.some(n=>typeof n!=="string" || !n.trim() || n.trim().length>200)) {
+      message.textContent = "登録する名前を確認してください。"; return false;
+    }
+    if (!writable) return false;
+    const next = [...rows], seen = new Set(rows.map(r=>normalize(r.name)));
+    for (const raw of names) {
+      const name = raw.trim(), normalized = normalize(name);
+      if (seen.has(normalized)) continue;
+      seen.add(normalized); next.push({id:crypto.randomUUID(),name,done:false});
+    }
+    const count = next.length - rows.length;
+    if (!count) { message.textContent = "レシピ・素材はすべてメモに登録済みです。"; return true; }
+    if (!save(next)) return false;
+    message.textContent = `レシピ・素材をメモに${count}件追加しました。`;
+    return true;
+  }
+  function open() { if (!dialog.open) { dialog.showModal(); input.focus(); } }
   trigger.addEventListener("click",() => { if (!dialog.open) { dialog.showModal();input.focus(); } });
   dialog.querySelector("[data-memo-close]").addEventListener("click",() => dialog.close());
   dialog.addEventListener("click",e => { if (e.target===dialog) { const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close(); } });
@@ -57,7 +76,7 @@
     if(!ok&&!dialog.open)dialog.showModal();
   });
   window.addEventListener("storage",e => {if(e.key===key)read();});
-  window.IrunaItemMemo = {add,decorate(item) {
+  window.IrunaItemMemo = {add,addMany,open,decorate(item) {
     const button=document.createElement("button");button.type="button";button.className="button button-secondary";button.dataset.memoAdd=item["名前"];button.textContent="アイテムメモに追加";
     document.getElementById("modalEffectArea").appendChild(button);
   }};

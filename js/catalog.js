@@ -85,6 +85,7 @@
       <p>${esc(r.掲載分野?.join(" / ")||r["生産分野"])} Lv${r["レシピLv"]} · ${String(r["確認状態"]||"").startsWith("要確認")?"詳細未確認":model.canCraft(r,settings)?"Lv条件を満たしています":"Lv不足"}</p>
       <p class="catalog-note">${esc(r["生産種別"] || "作成")}${Object.keys(model.requiredLevels(r)).length ? " · 他必要Lv：" + Object.entries(model.requiredLevels(r)).map(([f,n]) => `${esc(f)} Lv${n}`).join(" / ") : ""}</p>
       <div class="catalog-actions"><button type="button" class="button button-secondary" data-favorite="${esc(id)}" aria-pressed="${favorite}">${favorite?"★ お気に入り解除":"☆ お気に入り登録"}</button>
+      <button type="button" class="button button-secondary" data-recipe-memo="${esc(id)}">レシピ・素材をメモに追加</button>
       ${favorite && $("craftOnlyFavorite").checked?`<button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="-1" ${index===0?"disabled":""}>↑ 上へ</button><button type="button" class="button button-secondary" data-move="${esc(id)}" data-offset="1" ${index===settings.favorites.length-1?"disabled":""}>↓ 下へ</button>`:""}</div>
       <h4>${r["生産種別"]==="強化"?"強化対象":"必要素材"}</h4><ul>${materialRows(id).map(m => `<li>${button("data-item",m["素材アイテムID"],name(m["素材アイテムID"]))} ×${m["必要個数"]} · ${button("data-drop-item",m["素材アイテムID"],"入手先")} · ${button("data-memo-add",name(m["素材アイテムID"]),"メモに追加")}</li>`).join("") || "<li>未確認</li>"}</ul>
       <h4>完成品</h4><ul>${resultRows(id).map(m => `<li>${esc(m["結果区分"])}：${button("data-item",m["完成アイテムID"],name(m["完成アイテムID"]))}${m["完成個数"] === null ? "（完成個数未確認）" : ` ×${m["完成個数"]}`}</li>`).join("") || "<li>未確認</li>"}</ul>
@@ -151,6 +152,17 @@
       if (!window.IrunaCatalogBridge?.openItem(b.dataset.item)) message("DBの読み込み完了後に詳細を開いてください。");
     } else if (b.dataset.dropItem) navigateDrop(b.dataset.dropItem);
     else navigateRecipe(b.dataset.recipe);
+  });
+  $("craftList").addEventListener("click",event => {
+    const b=event.target.closest("[data-recipe-memo]"); if(!b)return;
+    const id=b.dataset.recipeMemo, recipe=data.recipes.find(r=>r["レシピID"]===id);
+    if(!recipe)return;
+    const names=[recipe["レシピ名"],...materialRows(id).map(m=>name(m["素材アイテムID"]))];
+    const memo=window.IrunaItemMemo;
+    if(!memo){message("アイテムメモを読み込めませんでした。");return;}
+    const ok=memo.addMany(names);
+    b.textContent=ok?"メモ登録済み":"保存できません";
+    memo.open();
   });
   $("craftLevels").innerHTML=model.fields.map(f => `<label>${esc(f)} Lv<input type="number" min="0" max="999" step="1" data-craft-level="${esc(f)}" value="${settings.levels[f]}"></label>`).join("");
   $("craftLevels").addEventListener("change",event => {
