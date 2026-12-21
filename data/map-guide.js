@@ -174,7 +174,179 @@ window.IRUNA_MAP_GUIDE={
  ["マレル爆心地","バルヌ簡易工廠"]
  ],
  // Individual image assets may be added after the map and permission are confirmed.
- images:{},
+ // User-provided gameplay screenshots, cropped to the minimap only.
+ images:{
+  "バイルーン陣地": "./assets/maps/bailune-camp.jpg",
+  "バイルーンの街": "./assets/maps/bailune-town.jpg",
+  "ミシェルヌ平野": "./assets/maps/michelnu.jpg",
+  "ロココ鉱山の村": "./assets/maps/rococo-mining-village.jpg",
+  "ロンファ山脈": "./assets/maps/ronfa.jpg",
+  "ロココの街": "./assets/maps/rococo-town.jpg",
+  "ロココ平野": "./assets/maps/rococo-plains.jpg",
+  "サウグ湿原": "./assets/maps/saugu.jpg",
+  "ネジム湿原": "./assets/maps/nejimu.jpg",
+  "ザルバ平野": "./assets/maps/zalba.jpg"
+},
+ // Marker positions matched to photographed red dots and historical wiki map directions; unknown points intentionally unlabelled.
+ // https://wikiwiki.jp/iruna-online/マップ （各マップの連絡マップ）
+ imageMarkers:{
+  "バイルーン陣地": [
+    {
+      "x": 18.72,
+      "y": 42.86,
+      "target": "マレル爆心地",
+      "note": "ティリアと会話"
+    },
+    {
+      "x": 7.51,
+      "y": 95.32,
+      "target": "バイルーンの街"
+    },
+    {
+      "x": 54.8,
+      "y": 35.34,
+      "note": "ウツリ"
+    }
+  ],
+  "バイルーンの街": [
+    {
+      "x": 10.47,
+      "y": 1.97,
+      "target": "バイルーン陣地"
+    },
+    {
+      "x": 33.25,
+      "y": 94.95,
+      "target": "ミシェルヌ平野"
+    }
+  ],
+  "ミシェルヌ平野": [
+    {
+      "x": 45.2,
+      "y": 4.19,
+      "target": "バイルーンの街"
+    },
+    {
+      "x": 19.58,
+      "y": 94.33,
+      "target": "ロココ鉱山の村"
+    }
+  ],
+  "ロココ鉱山の村": [
+    {
+      "x": 5.67,
+      "y": 5.05,
+      "target": "ミシェルヌ平野"
+    },
+    {
+      "x": 95.69,
+      "y": 54.68,
+      "target": "ロンファ山脈"
+    },
+    {
+      "x": 2.34,
+      "y": 90.15,
+      "target": "ロココ坑道"
+    }
+  ],
+  "ロンファ山脈": [
+    {
+      "x": 2.46,
+      "y": 15.64,
+      "target": "ロココ鉱山の村"
+    },
+    {
+      "x": 88.3,
+      "y": 2.83,
+      "target": "ロココ風穴"
+    },
+    {
+      "x": 17.98,
+      "y": 94.95,
+      "target": "ロココの街"
+    }
+  ],
+  "ロココの街": [
+    {
+      "x": 18.97,
+      "y": 2.71,
+      "target": "ロンファ山脈"
+    },
+    {
+      "x": 97.41,
+      "y": 21.8,
+      "target": "ロココ平野"
+    },
+    {
+      "x": 2.71,
+      "y": 80.17,
+      "target": "魔女狩りの森"
+    }
+  ],
+  "ロココ平野": [
+    {
+      "x": 9.36,
+      "y": 36.08,
+      "target": "ロココの街"
+    },
+    {
+      "x": 71.92,
+      "y": 7.39,
+      "target": "忘れられた洞窟"
+    },
+    {
+      "x": 95.69,
+      "y": 82.64,
+      "target": "サウグ湿原"
+    }
+  ],
+  "サウグ湿原": [
+    {
+      "x": 31.28,
+      "y": 8.13,
+      "target": "テリートの森"
+    },
+    {
+      "x": 3.08,
+      "y": 80.54,
+      "target": "ロココ平野"
+    },
+    {
+      "x": 42.73,
+      "y": 90.39,
+      "target": "ネジム湿原"
+    },
+    {
+      "x": 93.23,
+      "y": 67.61,
+      "target": "王竜の浮島"
+    }
+  ],
+  "ネジム湿原": [
+    {
+      "x": 19.21,
+      "y": 2.96,
+      "target": "サウグ湿原"
+    },
+    {
+      "x": 97.04,
+      "y": 39.78,
+      "target": "ザルバ平野"
+    }
+  ],
+  "ザルバ平野": [
+    {
+      "x": 3.08,
+      "y": 72.66,
+      "target": "ネジム湿原"
+    },
+    {
+      "x": 96.67,
+      "y": 22.78,
+      "target": "首都ソフィア"
+    }
+  ]
+},
  quests:[
  ["バイルーンの街","メノ","討伐練習クエスト","Lv1","チャコ×1","3スピナ"],
  ["バイルーンの街","メノ","収集練習クエスト","Lv1","焼けた石×2","10スピナ"],
