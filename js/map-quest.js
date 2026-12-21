@@ -20,6 +20,34 @@
    return {item,map,note,steps};
   }).sort((a,b)=>a.steps.length-b.steps.length||a.item.localeCompare(b.item,"ja"));
  }
+ // Use a spanning forest for display only, retaining every non-tree edge as a cross-link.
+ function buildMapForest(mapNames,connections,warps=[]){
+  const adj=new Map([...new Set(mapNames)].map(n=>[n,[]])),edges=[];
+  const add=(n,e)=>{if(!adj.has(n))adj.set(n,[]);adj.get(n).push(e);};
+  connections.forEach(([from,to,detail="",direction="both",reverseDetail=""],id)=>{
+   if(!from||!to||from===to)return;const e={id,from,to,detail,reverseDetail,direction};edges.push(e);add(from,e);add(to,e);
+  });
+  const warpNames=new Set(warps.map(w=>w[1])),known=[...adj.keys()].filter(n=>adj.get(n).length);
+  const cmp=(a,b)=>Number(b==="バイルーン陣地")-Number(a==="バイルーン陣地")||Number(warpNames.has(b))-Number(warpNames.has(a))||adj.get(b).length-adj.get(a).length||a.localeCompare(b,"ja");
+  known.sort(cmp);
+  const seen=new Set(),components=[];
+  const orient=(e,n)=>({name:e.from===n?e.to:e.from,arrow:e.direction!=="oneway"?"↔":e.from===n?"→":"←",detail:e.from===n?e.detail:e.direction==="oneway"?e.detail:e.reverseDetail});
+  for(const root of known){
+   if(seen.has(root))continue;const rootNode={name:root,children:[],cross:[]},nodes=new Map([[root,rootNode]]),queue=[rootNode],treeEdges=new Set(),used=new Set();seen.add(root);
+   for(let i=0;i<queue.length;i++){
+    const node=queue[i];for(const e of adj.get(node.name)){
+     const link=orient(e,node.name);if(seen.has(link.name))continue;
+     const child={...link,children:[],cross:[]};node.children.push(child);treeEdges.add(e.id);seen.add(child.name);nodes.set(child.name,child);queue.push(child);
+    }
+   }
+   for(const node of queue)for(const e of adj.get(node.name)){
+    if(treeEdges.has(e.id)||used.has(e.id))continue;used.add(e.id);node.cross.push(orient(e,node.name));
+   }
+   components.push({root:rootNode,names:[...nodes.keys()],edgeCount:treeEdges.size+used.size});
+  }
+  components.sort((a,b)=>Number(b.root.name==="バイルーン陣地")-Number(a.root.name==="バイルーン陣地")||b.names.length-a.names.length||a.root.name.localeCompare(b.root.name,"ja"));
+  return {components,unconnected:[...adj.keys()].filter(n=>!seen.has(n)).sort((a,b)=>a.localeCompare(b,"ja")),edgeCount:edges.length,connectedCount:seen.size};
+ }
  function create(data,locations){
   const $=id=>document.getElementById(id),esc=window.IrunaUtils.escapeHtml;
   const el=$("mapAtlas"),questEl=$("questAtlas");if(!el||!questEl)return;
@@ -62,7 +90,7 @@
   const mapBtn=name=>btn("data-map-page",name,name),questBtn=q=>btn("data-quest-page",q.id,q.title);
   const mobName=m=>m["名前"]+(m["Lv下限"]===""?"":` Lv${m["Lv下限"]}${m["Lv上限"]!==m["Lv下限"]?"～"+m["Lv上限"]:""}`);
   const locationLabel=m=>[m["エリア"],m["階層"],m["エピソード"]].filter(Boolean).join(" / ")||"全域";
-  let selected="",area="",source=null,mapLimit=48,qLimit=50,questSource=null,selectedQuest="";
+  let selected="",area="",source=null,mapLimit=48,qLimit=50,questSource=null,selectedQuest="",mapMode="list";
   function view(){return document.querySelector(".app-view.is-active")?.id.slice(5);}
   function origin(button){return {view:view(),scroll:window.scrollY,button,modalItem:button?.dataset.sourceItem,modalScroll:button?.closest(".modal-sheet")?.scrollTop||0};}
   function restore(o){if(!o?.view)return;window.IrunaCatalogBridge.show(o.view);requestAnimationFrame(()=>{window.scrollTo({top:o.scroll,behavior:"instant"});if(o.modalItem&&window.IrunaCatalogBridge.openItem(o.modalItem)){document.querySelector("#detailModal .modal-sheet").scrollTop=o.modalScroll;}else if(o.button?.isConnected)o.button.focus({preventScroll:true});});}
@@ -80,14 +108,27 @@
    const routeHtml=(r,primary)=>{const id=warpItemByName.get(r.item);return '<article class="atlas-warp-route"><p><strong>'+ (primary?'最短候補':'別の候補')+'：★使用1回・その後のマップ移動'+r.steps.length+'回</strong></p><ol><li>'+(id?btn("data-item",id,r.item):esc(r.item))+' を使用 → '+mapBtn(r.map)+(r.note?' <small>'+esc(r.note)+'</small>':'')+'</li>'+r.steps.map(s=>'<li>'+mapBtn(s.to)+(s.detail?' <small>（'+esc(s.detail)+'）</small>':'')+'</li>').join("")+'</ol></article>';};
    return '<section class="atlas-section atlas-warp"><h4>★ワープからの行き方</h4>'+(routes.length?routeHtml(routes[0],true)+(routes.length>1?'<details><summary>ほかのワープ候補（'+Math.min(routes.length-1,5)+'件）</summary>'+routes.slice(1,6).map(r=>routeHtml(r,false)).join("")+'</details>':''):'<p>登録済みの接続情報では★ワープからの経路が未確認です。</p>')+'<p class="catalog-note">登録済みのマップ接続に基づく移動回数の最少候補です。移動時間・階層内の距離・ミッション解放状況・ワープ所持数は考慮していません。現行ゲーム内での移動は未検証です。</p></section>';
   }
+  const forest=buildMapForest([...groups.keys()],guide.connections,guide.warps||[]),warpMaps=new Set((guide.warps||[]).map(r=>r[1]));
+  function renderConnectionTree(rows){
+   const tree=$("mapTree"),matches=new Set(rows.map(g=>g.name)),filtered=!!(norm($("mapSearch").value)||$("mapEpisode").value);
+   const parts=forest.components.filter(c=>c.names.some(n=>matches.has(n))),unknown=forest.unconnected.filter(n=>matches.has(n));
+   const nodeButton=n=>mapBtn(n)+(warpMaps.has(n)?'<span class="atlas-tree-warp" title="★ワープで直接移動可能" aria-label="★ワープで直接移動可能">★</span>':"");
+   const edge=(n,extra=false)=>'<span class="atlas-tree-arrow" title="'+esc(n.arrow==="↔"?"相互接続":n.arrow==="→"?(extra?"この枝のマップからリンク先へ移動可能":"上のマップから移動可能"):(extra?"リンク先からこの枝のマップへ移動可能":"このマップから上のマップへ移動可能"))+'">'+esc(n.arrow)+'</span>'+nodeButton(n.name)+(n.detail?'<small class="atlas-tree-note">'+esc((n.arrow==="←"?"逆方向：":"")+n.detail)+'</small>':"");
+   const nodeHtml=(n,root=false)=>'<li><div class="atlas-tree-node'+(filtered&&matches.has(n.name)?" atlas-tree-match":"")+'">'+(root?nodeButton(n.name):edge(n))+'</div>'+(n.cross.length?'<div class="atlas-tree-cross">'+n.cross.map(x=>'<div>別経路 '+edge(x,true)+'</div>').join("")+'</div>':"")+(n.children.length?'<ul>'+n.children.map(x=>nodeHtml(x)).join("")+'</ul>':"")+'</li>';
+   tree.innerHTML='<div class="atlas-tree-overview"><strong>接続登録：'+forest.connectedCount+'マップ / '+forest.edgeCount+'経路</strong><span>接続未登録：'+forest.unconnected.length+'マップ</span></div><p class="catalog-note">↔ 相互接続　→ 上から下へ　← 下から上へ　★ 直接ワープ　「別経路」は他の枝への接続です。地理的な位置や縮尺は表していません。'+(filtered?' 検索・絞り込みに該当するマップを強調し、経路を途切れさせないよう同じ接続グループも表示します。':'')+'</p>'+
+    '<div class="atlas-tree-grid">'+parts.map((c,i)=>'<details open class="atlas-section atlas-tree-component"><summary>'+esc(c.root.name)+'周辺 <small>（'+c.names.length+'マップ・'+c.edgeCount+'経路）</small></summary><div class="atlas-tree-scroll"><ul class="atlas-tree-root">'+nodeHtml(c.root,true)+'</ul></div></details>').join("")+'</div>'+
+    (unknown.length?'<details class="atlas-section atlas-tree-unconnected" '+(filtered?'open':'')+'><summary>接続情報未登録（'+unknown.length+'マップ）</summary><div class="atlas-tree-unconnected-list">'+unknown.map(n=>'<div>'+nodeButton(n)+'</div>').join("")+'</div></details>':'')+
+    (!parts.length&&!unknown.length?'<p>該当するマップがありません。</p>':'');
+  }
+  function setMapMode(mode){mapMode=mode;selected="";area="";source=null;mapLimit=48;renderMaps();}
   function renderMaps(){
    const list=$("mapList"),detail=$("mapDetail"),rows=mapList();$("mapCount").textContent=selected?"マップ詳細":`該当${rows.length}件 / 登録${groups.size}マップ`;
-   list.hidden=!!selected;detail.hidden=!selected;
-   if(!selected){detail.replaceChildren();list.innerHTML=rows.slice(0,mapLimit).map(g=>`<article class="atlas-card"><h3>${mapBtn(g.name)}</h3><p>${g.maps.length}エリア · モンスター${g.mobs.size}件 · 関連クエスト${g.quests.size}件</p></article>`).join("")||"<p>該当するマップがありません。</p>";if(rows.length>mapLimit)list.insertAdjacentHTML("beforeend",'<button class="button button-secondary" type="button" data-map-more>さらに表示</button>');return;}
+   list.hidden=!!selected||mapMode==="tree";detail.hidden=!selected;$("mapTree").hidden=!!selected||mapMode!=="tree";$("mapModeList").setAttribute("aria-pressed",String(mapMode==="list"));$("mapModeTree").setAttribute("aria-pressed",String(mapMode==="tree"));
+   if(!selected){detail.replaceChildren();if(mapMode==="tree"){renderConnectionTree(rows);return;}list.innerHTML=rows.slice(0,mapLimit).map(g=>`<article class="atlas-card"><h3>${mapBtn(g.name)}</h3><p>${g.maps.length}エリア · モンスター${g.mobs.size}件 · 関連クエスト${g.quests.size}件</p></article>`).join("")||"<p>該当するマップがありません。</p>";if(rows.length>mapLimit)list.insertAdjacentHTML("beforeend",'<button class="button button-secondary" type="button" data-map-more>さらに表示</button>');return;}
    const g=groups.get(selected),image=guide.images?.[selected],mobs=area?(spawns.get(area)||new Set()):g.mobs;
    const mobRows=[...mobs].map(id=>monsters.get(id)).sort((a,b)=>a["名前"].localeCompare(b["名前"],"ja")||Number(a["Lv下限"])-Number(b["Lv下限"]));
    const qr=[...g.quests].map(id=>quests.get(id));
-   detail.innerHTML=`<div class="atlas-actions">${source?.view&&source.view!=="maps"?btn("data-map-return","","← 前の画面に戻る","button button-secondary"):""}${btn("data-map-list","","← マップ一覧","button button-secondary")}</div><h3>${esc(g.name)}</h3>
+   detail.innerHTML=`<div class="atlas-actions">${source?.view&&source.view!=="maps"?btn("data-map-return","","← 前の画面に戻る","button button-secondary"):""}${btn("data-map-list","",mapMode==="tree"?"← 接続ツリー":"← マップ一覧","button button-secondary")}</div><h3>${esc(g.name)}</h3>
    <section class="atlas-hero">${image?'<img src="'+esc(image)+'" alt="'+esc(g.name)+'の生成イメージ" loading="lazy"><p>AI生成イメージ（実際の地形・出口の位置を表すものではありません）</p>':'<div class="atlas-no-image">マップ画像未登録</div>'}</section>
    ${warpRouteHtml(g.name)}
    <section class="atlas-section"><h4>接続マップ</h4>${g.connections.length?'<div class="atlas-connections"><strong>'+esc(g.name)+'</strong><div>'+g.connections.map(c=>'<div class="atlas-edge"><span>'+esc(c.direction==='片方向（来る側）'?'←':c.direction==='片方向（行き）'?'→':'↔')+'</span>'+mapBtn(c.name)+'<small>'+esc([c.direction,c.detail].filter(Boolean).join(" · "))+'</small></div>').join("")+'</div></div><p class="catalog-note">接続関係の模式図（位置・縮尺・方角は記載確認分のみ）</p>':'<p>接続情報は未登録です。</p>'}</section>
@@ -107,6 +148,7 @@
    $("questList").innerHTML=header+rows.slice(0,qLimit).map(r=>`<article class="atlas-card"><h3>${questBtn(r)}</h3><p>${esc(kinds[r.kind])} · ${esc(r.condition||"条件未登録")}</p><p>${r.maps.map(mapBtn).join(" / ")||esc(r.location||"場所未登録")}${Object.keys(r.npcs).length?" · "+esc([...new Set(Object.values(r.npcs))].join("、")):""}</p></article>`).join("")+(!rows.length?"<p>該当するクエストがありません。</p>":"")+(rows.length>qLimit?'<button type="button" class="button button-secondary" data-quest-more>さらに表示</button>':"")||"<p>該当するクエストがありません。</p>";
   }
   function openQuest(id,button){if(!quests.has(id))return;if(view()!=="quests")questSource=origin(button);selectedQuest=id;renderQuests();window.IrunaCatalogBridge.show("quests");$("questList").focus({preventScroll:true});}
+  $("mapModeList").addEventListener("click",()=>setMapMode("list"));$("mapModeTree").addEventListener("click",()=>setMapMode("tree"));
   $("mapSearch").addEventListener("input",()=>{selected="";mapLimit=48;renderMaps();});$("mapEpisode").addEventListener("change",()=>{selected="";mapLimit=48;renderMaps();});
   $("mapClear").addEventListener("click",()=>{$("mapSearch").value=$("mapEpisode").value="";selected="";source=null;mapLimit=48;renderMaps();});
   ["questSearch","questKind","questMap"].forEach(id=>$(id).addEventListener(id==="questSearch"?"input":"change",()=>{selectedQuest="";qLimit=50;renderQuests();}));
@@ -123,7 +165,7 @@
    else if(b.hasAttribute("data-quest-map")){if(view()!=="quests")questSource=origin(b);$("questMap").value=b.dataset.questMap;$("questSearch").value=$("questKind").value="";selectedQuest="";qLimit=50;renderQuests();window.IrunaCatalogBridge.show("quests");}
    else if(b.hasAttribute("data-quest-more")){qLimit+=50;renderQuests();}
   });
-  renderMaps();renderQuests();return {openMap,stats:{maps:groups.size,quests:quests.size,normal:[...quests.values()].filter(q=>q.kind==="normal").length}};
+  renderMaps();renderQuests();return {openMap,setMapMode,stats:{maps:groups.size,quests:quests.size,normal:[...quests.values()].filter(q=>q.kind==="normal").length}};
  }
- window.IrunaMapQuest={create,findWarpRoutes};
+ window.IrunaMapQuest={create,findWarpRoutes,buildMapForest};
 })();
