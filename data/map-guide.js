@@ -27,7 +27,7 @@ window.IRUNA_MAP_GUIDE={
  ["重装騎兵砦","モクス密林"],["バウリア木洞","エリウム地区"]
  ],
  // Individual image assets may be added after the map and permission are confirmed.
- images:{"バウリア木洞":"./assets/maps/baulia.webp","バイルーン陣地":"./assets/maps/bailune-camp.webp"},
+ images:{},
  quests:[
  ["バイルーンの街","メノ","討伐練習クエスト","Lv1","チャコ×1","3スピナ"],
  ["バイルーンの街","メノ","収集練習クエスト","Lv1","焼けた石×2","10スピナ"],
