@@ -111,6 +111,7 @@
   const locations = window.IrunaLocationsBrowser.create(data);
   window.IrunaReferences?.init(data,locations);
   window.IrunaMonsterBrowser.create(data);
+  window.IrunaMapAtlas=window.IrunaMapQuest?.create(data,locations);
   function renderDrops() { locations.render(); }
   const show = view => window.IrunaCatalogBridge.show(view);
   function navigateDrop(id) { locations.navigate("item",id); }

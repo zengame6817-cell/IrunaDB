@@ -162,7 +162,7 @@ window.IrunaLocationsBrowser = (() => {
       if(b.hasAttribute('data-location-back'))back();else if(b.hasAttribute('data-location-list')){search(true);$('dropSearch').focus();}else if(b.dataset.monsterDrops)navigate('monster',b.dataset.monsterDrops);else {
         const view=document.querySelector('.app-view.is-active')?.id.slice(5);
         const origin=b.dataset.sourceItem&&view?{view,scroll:window.scrollY,focus:b,modalItem:b.dataset.sourceItem,modalScroll:b.closest('.modal-sheet')?.scrollTop||0}:b.closest('#view-monsters')?{view:'monsters',scroll:window.scrollY,focus:b}:null;
-        navigate('map',b.dataset.map,origin);
+        if(!window.IrunaMapAtlas?.openMap(b.dataset.map,b))navigate('map',b.dataset.map,origin);
       }
     });
     return {render,navigate,search,setEquipmentData(rows,attributes){for(const item of rows)items.set(item.アイテムID,item);equipmentElements=elements.equipmentIndex(rows,attributes);render();}};

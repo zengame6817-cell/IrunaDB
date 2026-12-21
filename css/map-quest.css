@@ -1,0 +1,27 @@
+#mapAtlas,#questAtlas{color:var(--v26-text)}
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.atlas-grid[hidden],#mapDetail[hidden]{display:none}
+.atlas-card,.atlas-section,.atlas-hero{background:var(--v26-surface);border:1px solid var(--v26-border);border-radius:12px;padding:16px;min-width:0}
+.atlas-card h3,.atlas-section h4,.atlas-mob h5{margin:0 0 8px;line-height:1.4;overflow-wrap:anywhere}
+.atlas-card p,.atlas-section p{margin:6px 0;line-height:1.6;overflow-wrap:anywhere}
+.atlas-section,.atlas-hero{margin:12px 0}
+.atlas-hero{padding:0;overflow:hidden}
+.atlas-hero img{display:block;width:100%;max-height:420px;object-fit:cover}
+.atlas-hero p{margin:0;padding:10px 14px;font-size:12px;color:var(--v26-muted)}
+.atlas-no-image{min-height:100px;display:grid;place-items:center;color:var(--v26-muted);background:var(--v26-surface-2)}
+.atlas-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.atlas-connections{display:flex;gap:12px;align-items:center}
+.atlas-connections>strong{border:1px solid var(--v26-border);padding:12px;border-radius:10px;background:var(--v26-surface-2);max-width:40%;overflow-wrap:anywhere}
+.atlas-connections>div{flex:1;min-width:0;display:grid;gap:6px}
+.atlas-edge{display:grid;grid-template-columns:24px 1fr;gap:3px 8px;align-items:center;border-bottom:1px solid var(--v26-border);padding:8px 0}
+.atlas-edge small{grid-column:2;font-size:12px;color:var(--v26-muted)}
+.atlas-edge button{text-align:left;overflow-wrap:anywhere}
+.atlas-npcs,.atlas-quests{padding-left:20px;line-height:1.8}
+.atlas-quests li{margin:6px 0}
+.atlas-quests small,.atlas-mob small{font-size:12px;color:var(--v26-muted)}
+.atlas-mob{padding:12px 0;border-top:1px solid var(--v26-border)}
+.atlas-mob ul,.atlas-quest-detail ul{padding-left:20px;line-height:1.8;margin:6px 0}
+.atlas-quest-detail,#questList>[data-quest-return],#questList>[data-quest-list],#questList>[data-quest-more],#mapList>[data-map-more]{grid-column:1/-1}
+.atlas-quest-detail dt{font-weight:700;margin-top:12px}
+.atlas-quest-detail dd{margin:6px 0 0;line-height:1.6;overflow-wrap:anywhere}
+#view-maps select,#view-quests select{max-width:100%}

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./css/style.css?v=3.0.27">
   <link rel="stylesheet" href="./css/references.css?v=3.0.86">
   <link rel="stylesheet" href="./css/catalog.css?v=3.0.92">
+  <link rel="stylesheet" href="./css/map-quest.css?v=3.0.122">
   <link rel="stylesheet" href="./css/navigation.css?v=3.0.72">
   <link rel="stylesheet" href="./css/item-memo.css?v=3.0.72">
   <link rel="stylesheet" href="./css/calendar.css?v=3.0.78">
@@ -307,10 +308,12 @@ body.light-mode .calculation-card {
       <button class="main-tab" data-view="lookup" type="button"><span>↗</span>逆引き</button>
       <button class="main-tab" data-view="events" type="button"><span>催</span>イベント</button>
       <button class="main-tab" data-view="mission" type="button"><span>MS</span>ミッション</button>
+      <button class="main-tab" data-view="quests" type="button"><span>Q</span>クエスト</button>
       <button class="main-tab" data-view="skill" type="button"><span>SK</span>スキル</button>
       <button class="main-tab" data-view="relic" type="button"><span>RG</span>レリック<em id="rgNavNew" class="rg-nav-new">NEW</em></button>
       <button class="main-tab" data-view="craft" type="button"><span>製</span>生産</button>
       <button class="main-tab" data-view="forge" type="button"><span>鍛</span>鍛冶屋</button>
+      <button class="main-tab" data-view="maps" type="button"><span>地</span>マップ</button>
       <button class="main-tab" data-view="monsters" type="button"><span>魔</span>モンスター</button>
       <button class="main-tab" data-view="drops" type="button"><span>入</span>ドロップ情報</button>
       <button class="main-tab" data-view="tasks" type="button"><span>✓</span>タスク</button>
@@ -1064,6 +1067,20 @@ body.light-mode .calculation-card {
         <div id="craftList" class="catalog-list"></div>
         <p id="catalogUpdated" class="catalog-note"></p>
       </section>
+      <section id="view-maps" class="app-view">
+        <h2>マップ</h2>
+        <div id="mapAtlas">
+          <div class="catalog-toolbar"><input id="mapSearch" type="search" aria-label="マップ名・NPC名で検索" placeholder="マップ名・NPC名で検索"><label>エピソード<select id="mapEpisode"></select></label><button id="mapClear" type="button" class="button button-secondary">絞り込みを解除</button></div>
+          <p id="mapCount" aria-live="polite"></p><section id="mapDetail" hidden tabindex="-1"></section><div id="mapList" class="atlas-grid"></div>
+        </div>
+      </section>
+      <section id="view-quests" class="app-view">
+        <h2>クエスト</h2>
+        <div id="questAtlas">
+          <div class="catalog-toolbar"><input id="questSearch" type="search" aria-label="クエスト名・NPC名・素材名で検索" placeholder="クエスト名・NPC名・素材名"><label>分類<select id="questKind"><option value="">すべて</option><option value="normal">一般クエスト</option><option value="skill">スキルクエスト</option><option value="mission">ミッション</option><option value="event">イベント</option></select></label><label>マップ<select id="questMap"></select></label><button id="questClear" type="button" class="button button-secondary">絞り込みを解除</button></div>
+          <p id="questCount" aria-live="polite"></p><div id="questList" class="atlas-grid" tabindex="-1"></div>
+        </div>
+      </section>
       <section id="view-monsters" class="app-view">
         <h2>モンスター</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="hunt">周回リスト <b data-hunt-count>0</b></button></div><p>通常・ボス・レアモブを探せます。同名でもLvや出現場所が異なる個体は別に表示します。</p>
         <div class="catalog-toolbar"><input id="monsterSearch" type="search" aria-label="モンスター名で検索" placeholder="モンスター名で検索"><label>属性<select id="monsterElement"></select></label><label>種別<select id="monsterType"><option value="">すべて</option><option>通常</option><option>ボス</option><option value="ミニボス">レアモブ（ミニボス）</option><option value="unknown">種別未確認</option></select></label><label>マップ<select id="monsterMap"></select></label><label>並び順<select id="monsterSort"><option value="name">名前順</option><option value="levelAsc">Lvの低い順</option><option value="levelDesc">Lvの高い順</option></select></label><button id="monsterClear" type="button" class="button button-secondary">絞り込みを解除</button></div>
@@ -1179,7 +1196,7 @@ body.light-mode .calculation-card {
     </section>
   </div>
 
-  <script src="./js/config-v3.0.121.js?v=3.0.121"></script>
+  <script src="./js/config-v3.0.122.js?v=3.0.122"></script>
   <script src="./js/tasks-model.js?v=3.0.78"></script>
   <script src="./js/environment.js?v=3.0.97"></script>
   <script src="./js/item-memo.js?v=3.0.119"></script>
@@ -1222,7 +1239,7 @@ body.light-mode .calculation-card {
   <script src="./js/location-elements.js?v=3.0.80"></script>
   <script src="./js/monster-attributes.js?v=3.0.80"></script>
   <script src="./js/monster-browser.js?v=3.0.121"></script>
-  <script src="./js/location-browser.js?v=3.0.121"></script>
+  <script src="./js/location-browser.js?v=3.0.122"></script>
   <script src="./data/build-verified-effects.js?v=3.0.108"></script>
   <script src="./data/item-sources-112.js?v=3.0.112"></script>
   <script src="./js/item-sources.js?v=3.0.112"></script>
@@ -1230,7 +1247,9 @@ body.light-mode .calculation-card {
   <script src="./js/app-v3.0.55.js?v=3.0.118"></script>
 
   <script src="./js/lookup.js?v=3.0.114"></script>
-  <script src="./js/catalog.js?v=3.0.121"></script>
+  <script src="./data/map-guide.js?v=3.0.122"></script>
+  <script src="./js/map-quest.js?v=3.0.122"></script>
+  <script src="./js/catalog.js?v=3.0.122"></script>
   <script src="./js/navigation.js?v=3.0.72"></script>
   <script src="./js/environment-ui.js?v=3.0.72"></script>
   <script src="./js/calendar-model.js?v=3.0.117"></script>
