@@ -100,8 +100,8 @@
    selected=key;area=m?id:"";window.IrunaModal?.close();renderMaps();window.IrunaCatalogBridge.show("maps");$("mapDetail").focus({preventScroll:true});return true;
   }
   function mapList(){const q=norm($("mapSearch").value),ep=$("mapEpisode").value;
-   return [...groups.values()].filter(g=>(!ep||g.maps.some(m=>m["エピソード"]===ep))&&(!q||norm([g.name,...g.maps.flatMap(m=>[m["エリア"],m["階層"],m["エピソード"]]),...g.npcs].join(" ")).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true}));}
-  $("mapEpisode").innerHTML='<option value="">すべて</option>'+[...new Set([...maps.values()].map(m=>m["エピソード"]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ja",{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+   return [...groups.values()].filter(g=>(!ep||g.maps.some(m=>m["エピソード"]===ep)||(!g.maps.some(m=>m["エピソード"])&&guide.mapEpisodes?.[g.name]===ep))&&(!q||norm([g.name,...g.maps.flatMap(m=>[m["エリア"],m["階層"],m["エピソード"]]),...g.npcs].join(" ")).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true}));}
+  $("mapEpisode").innerHTML='<option value="">すべて</option>'+[...new Set([...maps.values()].map(m=>m["エピソード"]).concat(Object.values(guide.mapEpisodes||{})).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ja",{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
  function warpRouteHtml(target){
    const routes=findWarpRoutes(target,guide.connections,guide.warps||[]);
    const warpItemByName=new Map([...items.values()].filter(active).map(i=>[i["名前"],i["アイテムID"]]));
@@ -142,7 +142,7 @@
   $("questMap").innerHTML='<option value="">すべてのマップ</option>'+[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,"ja")).map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join("");
   const refs=(value,kinds)=>window.IrunaReferences?.html(value,kinds)||esc(value);
   function questDetail(q){return `<article class="atlas-card atlas-quest-detail"><h3>${esc(q.title)}</h3><p>${esc(kinds[q.kind])} · ${esc(q.condition||"条件未登録")}</p><dl><dt>関連マップ</dt><dd>${q.maps.map(mapBtn).join(" / ")||"未照合"}</dd><dt>場所・NPC</dt><dd>${esc(q.location||"未登録")}${Object.keys(q.npcs).length?" · "+esc([...new Set(Object.values(q.npcs))].join("、")):""}</dd><dt>内容</dt><dd>${q.steps.length?"<ul>"+q.steps.map(s=>"<li>"+refs(s,["item","monster","map"])+"</li>").join("")+"</ul>":"未登録"}</dd><dt>報酬・習得</dt><dd>${refs(q.reward||"未登録",["item"])}</dd></dl>${q.note?"<p class='catalog-note'>"+esc(q.note)+"</p>":""}</article>`;}
-  function renderQuests(){const rows=queryList();$("questCount").textContent=selectedQuest?"クエスト詳細":`該当${rows.length}件 / 登録${quests.size}件`;
+  function renderQuests(){const rows=queryList(),counts=[...quests.values()].reduce((a,q)=>(a[q.kind]=(a[q.kind]||0)+1,a),{});$("questCount").textContent=selectedQuest?"クエスト詳細":`該当${rows.length}件 / 登録${quests.size}件（一般${counts.normal||0}・スキル${counts.skill||0}・ミッション${counts.mission||0}・イベント${counts.event||0}）`;
    const header=questSource?.view&&questSource.view!=="quests"?btn("data-quest-return","","← 前の画面に戻る","button button-secondary"):"";
    if(selectedQuest){$("questList").innerHTML=header+btn("data-quest-list","","← クエスト一覧","button button-secondary")+questDetail(quests.get(selectedQuest));return;}
    $("questList").innerHTML=header+rows.slice(0,qLimit).map(r=>`<article class="atlas-card"><h3>${questBtn(r)}</h3><p>${esc(kinds[r.kind])} · ${esc(r.condition||"条件未登録")}</p><p>${r.maps.map(mapBtn).join(" / ")||esc(r.location||"場所未登録")}${Object.keys(r.npcs).length?" · "+esc([...new Set(Object.values(r.npcs))].join("、")):""}</p></article>`).join("")+(!rows.length?"<p>該当するクエストがありません。</p>":"")+(rows.length>qLimit?'<button type="button" class="button button-secondary" data-quest-more>さらに表示</button>':"")||"<p>該当するクエストがありません。</p>";
