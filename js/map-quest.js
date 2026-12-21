@@ -3,17 +3,34 @@
  const guide=window.IRUNA_MAP_GUIDE||{connections:[],quests:[],images:{}};
  const active=r=>r["有効"]!==false&&String(r["有効"]).toUpperCase()!=="FALSE";
  const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+ // Minimize map-boundary transitions after one destination-specific ★ item. Time, floor travel and player unlock status are not measured.
+ function findWarpRoutes(target,connections,warps){
+  const incoming=new Map();
+  const edge=(from,to,detail)=>{if(!incoming.has(to))incoming.set(to,[]);incoming.get(to).push({from,to,detail});};
+  for(const [from,to,detail="",direction="both",reverseDetail=""] of connections){
+   edge(from,to,detail);
+   if(direction!=="oneway")edge(to,from,reverseDetail);
+  }
+  const next=new Map([[target,null]]),queue=[target];
+  for(let i=0;i<queue.length;i++)for(const e of incoming.get(queue[i])||[]){
+   if(next.has(e.from))continue;next.set(e.from,e);queue.push(e.from);
+  }
+  return warps.filter(([,map])=>next.has(map)).map(([item,map,note=""])=>{
+   const steps=[];let pos=map;while(pos!==target){const e=next.get(pos);steps.push(e);pos=e.to;}
+   return {item,map,note,steps};
+  }).sort((a,b)=>a.steps.length-b.steps.length||a.item.localeCompare(b.item,"ja"));
+ }
  function create(data,locations){
   const $=id=>document.getElementById(id),esc=window.IrunaUtils.escapeHtml;
   const el=$("mapAtlas"),questEl=$("questAtlas");if(!el||!questEl)return;
   const groups=new Map(),maps=new Map(),monsters=new Map(data.monsters.filter(active).map(r=>[r["モンスターID"],r])),items=new Map(data.items.map(r=>[r["アイテムID"],r]));
   function group(name){if(!groups.has(name))groups.set(name,{name,maps:[],mobs:new Set(),quests:new Set(),npcs:new Set(),connections:[]});return groups.get(name);}
   for(const m of data.maps.filter(active)){maps.set(m["マップID"],m);group(m["マップ名"]).maps.push(m);}
-  for(const [from,to,detail="",direction="both"] of guide.connections){
+  for(const [from,to,detail="",direction="both",reverseDetail=""] of guide.connections){
    group(from).connections.push({name:to,detail,direction:direction==="oneway"?"片方向（行き）":"接続"});
-   group(to).connections.push({name:from,detail:direction==="oneway"?"":detail.includes("陣地側")?"":detail,direction:direction==="oneway"?"片方向（来る側）":"接続"});
+   group(to).connections.push({name:from,detail:direction==="oneway"?"":reverseDetail,direction:direction==="oneway"?"片方向（来る側）":"接続"});
   }
-  for(const row of guide.quests)group(row[0]);for(const name of Object.keys(guide.images||{}))group(name);
+  for(const [,map] of guide.warps||[])group(map);for(const row of guide.quests)group(row[0]);for(const name of Object.keys(guide.images||{}))group(name);
   const spawns=new Map(),drops=new Map();
   for(const s of data.spawns.filter(active)){const id=s["モンスターID"],m=maps.get(s["マップID"]);if(!m||!monsters.has(id))continue;group(m["マップ名"]).mobs.add(id);if(!spawns.has(s["マップID"]))spawns.set(s["マップID"],new Set());spawns.get(s["マップID"]).add(id);}
   for(const d of data.drops.filter(active)){if(!monsters.has(d["モンスターID"]))continue;if(!drops.has(d["モンスターID"]))drops.set(d["モンスターID"],[]);drops.get(d["モンスターID"]).push(d);}
@@ -57,6 +74,12 @@
   function mapList(){const q=norm($("mapSearch").value),ep=$("mapEpisode").value;
    return [...groups.values()].filter(g=>(!ep||g.maps.some(m=>m["エピソード"]===ep))&&(!q||norm([g.name,...g.maps.flatMap(m=>[m["エリア"],m["階層"],m["エピソード"]]),...g.npcs].join(" ")).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true}));}
   $("mapEpisode").innerHTML='<option value="">すべて</option>'+[...new Set([...maps.values()].map(m=>m["エピソード"]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ja",{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+ function warpRouteHtml(target){
+   const routes=findWarpRoutes(target,guide.connections,guide.warps||[]);
+   const warpItemByName=new Map([...items.values()].filter(active).map(i=>[i["名前"],i["アイテムID"]]));
+   const routeHtml=(r,primary)=>{const id=warpItemByName.get(r.item);return '<article class="atlas-warp-route"><p><strong>'+ (primary?'最短候補':'別の候補')+'：★使用1回・その後のマップ移動'+r.steps.length+'回</strong></p><ol><li>'+(id?btn("data-item",id,r.item):esc(r.item))+' を使用 → '+mapBtn(r.map)+(r.note?' <small>'+esc(r.note)+'</small>':'')+'</li>'+r.steps.map(s=>'<li>'+mapBtn(s.to)+(s.detail?' <small>（'+esc(s.detail)+'）</small>':'')+'</li>').join("")+'</ol></article>';};
+   return '<section class="atlas-section atlas-warp"><h4>★ワープからの行き方</h4>'+(routes.length?routeHtml(routes[0],true)+(routes.length>1?'<details><summary>ほかのワープ候補（'+Math.min(routes.length-1,5)+'件）</summary>'+routes.slice(1,6).map(r=>routeHtml(r,false)).join("")+'</details>':''):'<p>登録済みの接続情報では★ワープからの経路が未確認です。</p>')+'<p class="catalog-note">登録済みのマップ接続に基づく移動回数の最少候補です。移動時間・階層内の距離・ミッション解放状況・ワープ所持数は考慮していません。現行ゲーム内での移動は未検証です。</p></section>';
+  }
   function renderMaps(){
    const list=$("mapList"),detail=$("mapDetail"),rows=mapList();$("mapCount").textContent=selected?"マップ詳細":`該当${rows.length}件 / 登録${groups.size}マップ`;
    list.hidden=!!selected;detail.hidden=!selected;
@@ -66,6 +89,7 @@
    const qr=[...g.quests].map(id=>quests.get(id));
    detail.innerHTML=`<div class="atlas-actions">${source?.view&&source.view!=="maps"?btn("data-map-return","","← 前の画面に戻る","button button-secondary"):""}${btn("data-map-list","","← マップ一覧","button button-secondary")}</div><h3>${esc(g.name)}</h3>
    <section class="atlas-hero">${image?'<img src="'+esc(image)+'" alt="'+esc(g.name)+'の生成イメージ" loading="lazy"><p>AI生成イメージ（実際の地形・出口の位置を表すものではありません）</p>':'<div class="atlas-no-image">マップ画像未登録</div>'}</section>
+   ${warpRouteHtml(g.name)}
    <section class="atlas-section"><h4>接続マップ</h4>${g.connections.length?'<div class="atlas-connections"><strong>'+esc(g.name)+'</strong><div>'+g.connections.map(c=>'<div class="atlas-edge"><span>'+esc(c.direction==='片方向（来る側）'?'←':c.direction==='片方向（行き）'?'→':'↔')+'</span>'+mapBtn(c.name)+'<small>'+esc([c.direction,c.detail].filter(Boolean).join(" · "))+'</small></div>').join("")+'</div></div><p class="catalog-note">接続関係の模式図（位置・縮尺・方角は記載確認分のみ）</p>':'<p>接続情報は未登録です。</p>'}</section>
    <section class="atlas-section"><h4>エリア・階層</h4>${g.maps.length?'<select id="atlasArea" aria-label="エリア・階層"><option value="">全エリア</option>'+g.maps.map(m=>'<option value="'+esc(m["マップID"])+'" '+(area===m["マップID"]?'selected':'')+'>'+esc(locationLabel(m))+'</option>').join("")+'</select>':'<p>エリア・階層情報は未登録です。</p>'}</section>
    <section class="atlas-section"><h4>NPC・関連クエスト</h4><p class="catalog-note">一般クエスト、スキルクエスト、ミッション・イベントの登録情報から表示。</p>${g.npcs.size?'<ul class="atlas-npcs">'+[...g.npcs].sort().map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>':'<p>NPC情報は未登録です。</p>'}${qr.length?'<ul class="atlas-quests">'+qr.map(q=>'<li>'+questBtn(q)+' <small>'+esc(kinds[q.kind])+(q.npcs?.[g.name]?' · '+esc(q.npcs[g.name]):'')+'</small></li>').join("")+'</ul>':'<p>関連クエストは未登録です。</p>'}${btn("data-quest-map",g.name,"このマップのクエストを検索","button button-secondary")}</section>
@@ -101,5 +125,5 @@
   });
   renderMaps();renderQuests();return {openMap,stats:{maps:groups.size,quests:quests.size,normal:[...quests.values()].filter(q=>q.kind==="normal").length}};
  }
- window.IrunaMapQuest={create};
+ window.IrunaMapQuest={create,findWarpRoutes};
 })();
