@@ -27,3 +27,13 @@ test("no unauthorized URLs, no unverified final volume forge recipe",()=>{
  assert.equal(d.forge.some(f=>f.to==="SPELLBOOK_FINAL"),false);
  assert.equal(d.effects.some(e=>e["アイテムID"]==="SPELLBOOK_FINAL"&&e["能力ID"]==="無魔法威力"),false);
 });
+
+test("unreleased final Spell Book is hidden and has no active build modifiers",()=>{
+ const d=data().IRUNA_SPELLBOOK;
+ const item=d.items.find(x=>x["アイテムID"]==="SPELLBOOK_FINAL");
+ assert.equal(item["有効"],false);
+ assert.equal(item["公開状態"],"未実装・非表示");
+ assert.ok(d.items.filter(x=>x["アイテムID"]!=="SPELLBOOK_FINAL").every(x=>x["有効"]===true));
+ assert.equal(d.effects.filter(x=>x["アイテムID"]==="SPELLBOOK_FINAL").length,4);
+ assert.ok(d.effects.filter(x=>x["アイテムID"]==="SPELLBOOK_FINAL").every(x=>x["有効"]===false));
+});
