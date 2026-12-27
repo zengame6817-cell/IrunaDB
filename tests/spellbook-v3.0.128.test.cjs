@@ -23,7 +23,7 @@ test("historical forge recipe chain has 4 exact costs and full material counts",
 });
 test("no unauthorized URLs, no unverified final volume forge recipe",()=>{
  const d=data().IRUNA_SPELLBOOK;
- assert.doesNotMatch(js,/https?:\\/\\/|pepetaisa|stat\\.ameba/i);
+ assert.equal(js.includes("https:") || js.includes("http:") || js.includes("pepetaisa") || js.includes("stat.ameba"), false);
  assert.equal(d.forge.some(f=>f.to==="SPELLBOOK_FINAL"),false);
  assert.equal(d.effects.some(e=>e["アイテムID"]==="SPELLBOOK_FINAL"&&e["能力ID"]==="無魔法威力"),false);
 });
