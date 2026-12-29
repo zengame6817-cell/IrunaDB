@@ -47,3 +47,14 @@
 .forge-material-detail summary{cursor:pointer;font-weight:700}
 .forge-materials{margin:10px 0 0;padding-left:20px}
 @media(max-width:540px){.forge-transition{gap:6px;padding:10px 7px}.forge-transition strong{font-size:.95rem}.forge-arrow{font-size:1.25rem}.forge-card-head{align-items:flex-start;flex-wrap:wrap}}
+
+/* Monster drops: visible production and blacksmith uses before location/drop details. */
+.monster-material-uses{margin:14px 0;padding:12px;border:1px solid var(--line,#b9c9dc);border-radius:12px;background:var(--surface,#fff)}
+.monster-material-uses h4{margin:0 0 7px}
+.monster-material-row{padding:10px 0;border-top:1px solid var(--line,#b9c9dc)}
+.monster-material-row:first-of-type{border-top:0}
+.monster-material-row>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.monster-material-row ul{margin:5px 0 0;padding-left:22px}
+.monster-material-row li{margin:5px 0;overflow-wrap:anywhere}
+.monster-material-row small{color:var(--muted,#667488)}
+.monster-material-row details summary{cursor:pointer;margin-top:6px;font-weight:600}
