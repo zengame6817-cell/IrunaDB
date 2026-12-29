@@ -17,6 +17,26 @@
     const monsters=data.monsters.filter(active),byId=new Map(monsters.map(m=>[m['モンスターID'],m])),spawns=new Map(),drops=new Map();
     for(const s of data.spawns.filter(active)){if(!maps.has(s['マップID']))continue;if(!spawns.has(s['モンスターID']))spawns.set(s['モンスターID'],[]);spawns.get(s['モンスターID']).push(s);}
     for(const d of data.drops.filter(active)){if(!drops.has(d['モンスターID']))drops.set(d['モンスターID'],[]);drops.get(d['モンスターID']).push(d);}
+    const forgeRows = [...(window.IRUNA_FORGE || []), ...(window.IRUNA_ADDITIONS_109?.forge || []), ...(window.IRUNA_ADDITIONS_110?.forge || [])];
+    const materialUses = window.IrunaMaterialUses?.create(data, forgeRows, window.IrunaItemSources);
+    function materialUsagePanel(groups) {
+      if (!materialUses) return "";
+      const rows = groups.map(g => {
+        const id = g[0]["アイテムID"], usages = materialUses.get(id);
+        return {id, usages};
+      }).filter(x => x.usages.length);
+      if (!rows.length) return '<section class="monster-material-uses"><h4>生産・鍛冶屋での使い道</h4><p class="catalog-note">このモンスターの登録済みドロップに、生産・鍛冶屋の素材用途はまだ見つかっていません。</p></section>';
+      const entry = usage => usage.kind === "production"
+        ? `<li><button type="button" class="catalog-link" data-recipe="${esc(usage.id)}">${esc(usage.name)}</button> <small>${esc(usage.field)} Lv${esc(usage.level)}・必要×${esc(usage.count)}</small></li>`
+        : `<li><button type="button" class="catalog-link" data-forge-item="${esc(usage.targetId)}">${esc(usage.name)}</button> <small>鍛冶屋・${esc(usage.place)}・必要×${esc(usage.count)}</small></li>`;
+      const itemRows = rows.map(({id, usages}) => {
+        const first = usages.slice(0, 5), rest = usages.slice(5);
+        const production = usages.filter(x => x.kind === "production").length;
+        const blacksmith = usages.length - production;
+        return `<div class="monster-material-row"><div><button type="button" class="catalog-link" data-item="${esc(id)}">${esc(items.get(id)?.["名前"] || id)}</button> <small>生産${production}件 / 鍛冶屋${blacksmith}件</small></div><ul>${first.map(entry).join("")}</ul>${rest.length ? `<details><summary>ほか${rest.length}件の使い道</summary><ul>${rest.map(entry).join("")}</ul></details>` : ""}</div>`;
+      }).join("");
+      return `<section class="monster-material-uses"><h4>生産・鍛冶屋での使い道</h4><p class="catalog-note">ドロップ素材 → 必要な生産レシピ・鍛冶屋の強化先（必要個数）。名前だけの未確認候補は含めていません。</p>${itemRows}</section>`;
+    }
     const option=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
     $('monsterElement').innerHTML=option('','すべて')+elements.labels.map(v=>option(v,v)).join('')+option('unknown','未確認');
     $('monsterMap').innerHTML=option('','すべてのマップ')+[...maps.values()].sort((a,b)=>a['マップ名'].localeCompare(b['マップ名'],'ja',{numeric:true})).map(m=>option(m['マップID'],[m['マップ名'],m['エリア'],m['階層']].filter(Boolean).join(' / '))).join('');
@@ -29,7 +49,7 @@
       const rows=filter(monsters,filters(),spawns,elements),panel=$('monsterDetail');panel.hidden=!selected;$('monsterList').hidden=Boolean(selected);
       $('monsterCount').textContent=selected?'モンスター詳細':`該当${rows.length}件 / 登録${monsters.length}件（名前${new Set(monsters.map(m=>m['名前'])).size}種類） · ${Math.min(visible,rows.length)}件を表示`;
       if(selected){const m=byId.get(selected),groups=window.IrunaCatalogModel.groupDrops(data,drops.get(selected)||[]);
-        panel.innerHTML=`<div class="catalog-actions">${origin?`<button type="button" class="button button-secondary" data-monster-origin>← ${origin.modalItem?'アイテム詳細に戻る':origin.view==='drops'?'ドロップ情報に戻る':origin.view==='lookup'?'逆引き・周回リストに戻る':'前の画面に戻る'}</button>`:''}<button type="button" class="button button-secondary" data-monster-back>← モンスター一覧へ戻る</button></div><h3>${esc(m['名前'])} ${esc(level(m))}</h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p><h4>出現場所</h4><p>${places(selected)}</p><h4>ドロップ</h4>${origin?.view==='drops'?'':`<button type="button" class="button button-secondary" data-monster-drops="${esc(selected)}">ドロップ情報を開く</button>`}<ul>${groups.map(g=>{const id=g[0]['アイテムID'];return `<li><button type="button" class="catalog-link" data-item="${esc(id)}">${esc(items.get(id)?.['名前']||id)}</button></li>`;}).join('')||`<li>${m['確認状態']==='ドロップなし確認'?'ドロップなし':'ドロップ情報は未登録です。'}</li>`}</ul>`;return;}
+        panel.innerHTML=`<div class="catalog-actions">${origin?`<button type="button" class="button button-secondary" data-monster-origin>← ${origin.modalItem?'アイテム詳細に戻る':origin.view==='drops'?'ドロップ情報に戻る':origin.view==='lookup'?'逆引き・周回リストに戻る':'前の画面に戻る'}</button>`:''}<button type="button" class="button button-secondary" data-monster-back>← モンスター一覧へ戻る</button></div><h3>${esc(m['名前'])} ${esc(level(m))}</h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p>${materialUsagePanel(groups)}<h4>出現場所</h4><p>${places(selected)}</p><h4>ドロップ</h4>${origin?.view==='drops'?'':`<button type="button" class="button button-secondary" data-monster-drops="${esc(selected)}">ドロップ情報を開く</button>`}<ul>${groups.map(g=>{const id=g[0]['アイテムID'];return `<li><button type="button" class="catalog-link" data-item="${esc(id)}">${esc(items.get(id)?.['名前']||id)}</button></li>`;}).join('')||`<li>${m['確認状態']==='ドロップなし確認'?'ドロップなし':'ドロップ情報は未登録です。'}</li>`}</ul>`;return;}
       panel.replaceChildren();$('monsterList').innerHTML=rows.slice(0,visible).map(m=>`<article class="catalog-card" data-monster-card="${esc(m['モンスターID'])}"><h3><button type="button" class="catalog-link" data-monster-open="${esc(m['モンスターID'])}">${esc(m['名前'])} ${esc(level(m))}</button></h3><p>属性：${esc(m['属性']||'未確認')} · ${esc(type(m))}</p><p>${places(m['モンスターID'])}</p><p>ドロップ：${(drops.get(m['モンスターID'])||[]).length?'登録あり':m['確認状態']==='ドロップなし確認'?'なし確認':'未登録'}</p></article>`).join('')||'<p class="catalog-empty">条件に合うモンスターがありません。</p>';
       if(rows.length>visible){const more=document.createElement('button');more.type='button';more.className='button button-secondary';more.dataset.moreMonsters='';more.textContent=`次の${Math.min(50,rows.length-visible)}件を表示`;more.addEventListener('click',()=>{const old=visible;visible+=50;render();const card=$('monsterList').querySelectorAll('[data-monster-card]')[old];card.tabIndex=-1;card.focus();});$('monsterList').append(more);}
     }
