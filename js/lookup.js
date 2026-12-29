@@ -6,7 +6,7 @@ window.IrunaLookup=(()=>{
  group=(rows,key)=>{const m=new Map; for(const x of rows.filter(active)){let id=key(x);if(!m.has(id))m.set(id,[]);m.get(id).push(x)}return m},
  load=(k,d)=>{try{return JSON.parse(localStorage.getItem('irunadb.lookup.v1.'+k))??d}catch{return d}},
  save=(k,d)=>{try{localStorage.setItem('irunadb.lookup.v1.'+k,JSON.stringify(d))}catch{alert('端末に保存できませんでした。空き容量を確認してください。')}};
- let items,recipes,uses,outputs,drops,spawns,mobs,maps,forge,parents,children,forgeUses,index,choices,linked;
+ let items,recipes,uses,outputs,drops,spawns,mobs,maps,forge,parents,children,forgeUses,materialUses,index,choices,linked;
  let mode='find',focus='',query='',limit=16,plan=load('plan',{}),pin=load('pin',null),left=pin?'pin':'live',right='live',changes=true;
  const name=id=>{const i=items.get(C(id));return i?(i.分類==='レリック'?'□'+i.名前.replace(/^□/,''):IrunaWikiData.itemName(i)):id},
  btn=(action,id,label,cls='')=>'<button type="button" data-lookup="'+action+'" data-key="'+esc(id||'')+'" class="'+cls+'">'+esc(label)+'</button>',
@@ -27,6 +27,7 @@ window.IrunaLookup=(()=>{
    forge=all.map((f,k)=>({...f,k,from:C(f.from),to:C(f.to),materials:(f.materials||[]).map(([n,v,i])=>[n,v,C(i)])}));
    parents=group(forge,f=>f.to);children=group(forge.filter(f=>f.from),f=>f.from);
    forgeUses=group(forge.flatMap(f=>f.materials.map(([n,v,i])=>({f,i,v}))),x=>x.i);
+   materialUses=window.IrunaMaterialUses?.create(data,all,S);
    index=[...items.keys()].filter(i=>S.visible(items.get(i))).map(id=>({id,key:norm(name(id)),hint:norm(info(id)+' '+id)}));
    choices=index.filter(x=>related(x.id)).sort((a,b)=>Number(isChain(b.id))-Number(isChain(a.id)));
    if(!plan||typeof plan!=='object'||Array.isArray(plan))plan={};
@@ -57,17 +58,23 @@ window.IrunaLookup=(()=>{
      const rec=recipes.get(r.レシピID);if(!rec)return '';
      return line(ref('recipe',r.レシピID,S.stage(rec.レシピ名))+' ×'+esc((mat?r.必要個数:r.完成個数)??'未確認')+' '+tag(mat?'素材':r.結果区分)+(rec.確認状態?.startsWith('要確認')?' 要確認':''));
    }).join('');
-   const out=outputs.get(id)||[],use=uses.get(id)||[];
-   const used=recipeList(use,true)+(forgeUses.get(id)||[]).map(({f,v})=>line(btn('tree',f.to,name(f.to),'link')+' ×'+v+' '+tag('鍛冶素材'))).join('')+
-   (children.get(id)||[]).map(f=>line(btn('tree',f.to,name(f.to),'link')+tag('強化先'))).join('');
+   const out=outputs.get(id)||[];
+   const materialRows=materialUses?.get(id)||[];
+   const materialSection=materialRows.length?box('生産・鍛冶屋の素材としての使い道',
+     sub('必要なレシピ・強化先と個数。選択すると材料や費用の詳細へ移動します。')+
+     materialRows.map(r=>line(r.kind==='production'
+       ? ref('recipe',r.id,r.name)+' ×'+esc(r.count)+' '+tag('生産・'+r.field+' Lv'+r.level)
+       : ref('forge-item',r.targetId,r.name)+' ×'+esc(r.count)+' '+tag('鍛冶屋・'+r.place))).join('')):'';
+   const used=(children.get(id)||[]).map(f=>line(btn('tree',f.to,name(f.to),'link')+tag('強化先'))).join('');
    const missions=(window.IRUNA_MISSION_DATA?.items||[]).filter(r=>norm(r.name)===norm(name(id))).map(r=>line(btn('mission',r.ep,r.ep+' '+r.region,'link')+tag('×'+r.qty)+sub(r.usedIn))).join('');
    const obtained=[...new Set([i.入手先,...S.list(id)].filter(t=>t&&!/ ほか\d+件$/.test(t)))].map(t=>line(esc(t.replace(/https?:\/\/\S+/g,'')))).join('');
    return box(name(id),tag(info(id))+sub(i.説明文||i.特殊性能||'性能未登録')+flex(ref('item',id,'詳細')+ref('drop-item',id,'入手先を開く')+(related(id)?btn('tree',id,'強化ツリー','go'):'')+add(id)))+
+    materialSection+
     box('入手方法',obtained||sub('入手経路は照合中です。'))+
     (out.length?box('完成品・品質強化',recipeList(out,false)):'')+
     (linked?.has(id)?box('同名の関連登録',flex(link(linked.get(id))+tag(info(linked.get(id))))):'')+
     (missions?box('ミッションでの使用候補（名称一致）',missions):'')+
-    box('使い道',used||sub('生産・鍛冶での使用記録はありません。'))+'<div id="labEvents"></div>'+box('ドロップと出現場所',targets([id]));
+    (used?box('強化先',used):'')+'<div id="labEvents"></div>'+box('ドロップと出現場所',targets([id]));
  }
  function paths(id,seen=new Set){
    if(seen.has(id))return [];
