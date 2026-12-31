@@ -48,7 +48,7 @@
     db.monsters.push({...meta,モンスターID:id,名前:name,Lv下限:level,Lv上限:level,属性:element,種別:boss?"ボス":"通常",難易度:""});
     db.spawns.push({...meta,出現ID:"SP_"+id,モンスターID:id,マップID:"MAP_XM26_"+Number(boss),出現条件:"クリスマスイベント"});
     keys.forEach((k,i)=>db.drops.push({...meta,ドロップID:id+"_"+(i+1),モンスターID:id,
-      アイテムID:items.get(k).アイテムID,ドロップ枠:i+1,"ドロップ率(%)":"",難易度:"",条件:""}));
+      アイテムID:items.get(k).アイテムID,ドロップ枠:boss&&i>=2?"":i+1,"ドロップ率(%)":"",難易度:"",条件:boss&&i>=2?"レア枠の第3・第4は情報源で順序不一致・要実機確認":""}));
   }
   encounter("K","キョップ",410,"地",false,["STONE","FLOUR","BREAD","CAP"]);
   encounter("R","リースバリ",410,"風",false,["WOOD","SUGAR","BREAD","GINGER"]);
