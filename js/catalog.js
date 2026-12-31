@@ -11,6 +11,10 @@
     const additions=window.IRUNA_ADDITIONS_109;
     if (additions) data=model.mergeAdditions(data,additions);
     if(window.IRUNA_ADDITIONS_110)data=model.mergeAdditions(data,window.IRUNA_ADDITIONS_110);
+    if(window.IRUNA_DEC26_FORGE_AUDIT){
+      const ids=new Set(data.items.map(row=>row['アイテムID']));
+      data=model.validate({...data,items:[...data.items,...window.IRUNA_DEC26_FORGE_AUDIT.items.filter(row=>!ids.has(row['アイテムID']))]});
+    }
     data=window.IrunaMonsterAttributes.apply(data);
     const saved = localStorage.getItem(model.key);
     if (saved !== null) { env.validateValue(model.key,saved); settings = JSON.parse(saved); }
@@ -180,7 +184,7 @@
     $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=$("craftHideAtOrBelow").checked=false;$("craftSort").value="levelAsc";renderCraft();
   });
   $("dropSearch").addEventListener("input",()=>locations.search());
-  const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[])];
+  const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[]),...(window.IRUNA_DEC26_FORGE_AUDIT?.forge||[])];
   sources.index(data,forgeRows);
   let forgeItems=items, forgeTarget="", forgeLimit=30;
   const forgeRelated=(row,id)=>sources.same(row.from,id)||sources.same(row.to,id)||(row.materials||[]).some(m=>sources.same(m[2],id));
