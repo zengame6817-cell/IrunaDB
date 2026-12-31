@@ -58,7 +58,7 @@
   }
   function otherItems(g) {
     const rewards=loot.filter(x=>x.guideIds.includes(g.id)&&x.method!=='ドロップ');
-    return (rewards.length?'<details><summary>交換・報酬など（'+rewards.length+'件）</summary>'+
+    return (rewards.length?'<details '+(g.family==='クリスマス'&&g.year===2026?'open':'')+'><summary>交換・報酬など（'+rewards.length+'件）</summary>'+
       rewards.map(x=>'<p>'+itemLink(x.name)+' · '+esc([x.method,x.place,x.target,x.condition].filter(Boolean).join(' · '))+'</p>').join('')+'</details>':'')+
       (g.relatedItems?'<p>入手条件を確認中 · '+g.relatedItems.map(itemLink).join(' / ')+'</p>':'');
   }
