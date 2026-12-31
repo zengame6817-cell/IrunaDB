@@ -163,13 +163,11 @@ window.IRUNA_EVENT_LOOT = [
     "method": "ドロップ",
     "place": "ジンジャーブレッド工房・検品室",
     "target": "ジンジャーマンLv.430",
-    "condition": "対象のモンスターを討伐",
+    "condition": "討伐で入手可能。第3・第4枠の順序は情報源間で不一致",
     "name": "▲ジンジャーマン",
     "evidence": "xm2026",
-    "slots": [
-      3
-    ],
-    "slotEvidence": "xm2026"
+    "slots": [],
+    "slotEvidence": "2026年のプレイヤー報告で第3・第4枠が不一致（要実機照合）"
   },
   {
     "id": "MON_XM26_G-XM26_ROD",
@@ -180,13 +178,11 @@ window.IRUNA_EVENT_LOOT = [
     "method": "ドロップ",
     "place": "ジンジャーブレッド工房・検品室",
     "target": "ジンジャーマンLv.430",
-    "condition": "対象のモンスターを討伐",
+    "condition": "討伐で入手可能。第3・第4枠の順序は情報源間で不一致",
     "name": "ジンジャーロッド",
     "evidence": "xm2026",
-    "slots": [
-      4
-    ],
-    "slotEvidence": "xm2026"
+    "slots": [],
+    "slotEvidence": "2026年のプレイヤー報告で第3・第4枠が不一致（要実機照合）"
   },
   {
     "id": "event-loot-001",
