@@ -17,7 +17,7 @@
     const monsters=data.monsters.filter(active),byId=new Map(monsters.map(m=>[m['モンスターID'],m])),spawns=new Map(),drops=new Map();
     for(const s of data.spawns.filter(active)){if(!maps.has(s['マップID']))continue;if(!spawns.has(s['モンスターID']))spawns.set(s['モンスターID'],[]);spawns.get(s['モンスターID']).push(s);}
     for(const d of data.drops.filter(active)){if(!drops.has(d['モンスターID']))drops.set(d['モンスターID'],[]);drops.get(d['モンスターID']).push(d);}
-    const forgeRows = [...(window.IRUNA_FORGE || []), ...(window.IRUNA_ADDITIONS_109?.forge || []), ...(window.IRUNA_ADDITIONS_110?.forge || [])];
+    const forgeRows = [...(window.IRUNA_FORGE || []), ...(window.IRUNA_ADDITIONS_109?.forge || []), ...(window.IRUNA_ADDITIONS_110?.forge || []), ...(window.IRUNA_DEC26_FORGE_AUDIT?.forge || [])];
     const materialUses = window.IrunaMaterialUses?.create(data, forgeRows, window.IrunaItemSources);
     function materialUsagePanel(groups) {
       if (!materialUses) return "";
