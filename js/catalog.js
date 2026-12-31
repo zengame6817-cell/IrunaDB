@@ -63,6 +63,7 @@
     $("craftFilterHint").textContent = !validRange ? "Lv範囲は0～999の整数で、下限≦上限にしてください。" : $("craftOnlyFavorite").checked ? "お気に入りだけ表示中は、自分で並べた順番を優先します。" : "完成品の区分・効能は大成功の完成品も対象です。効能の記載がないものは推測せず区別しています。";
     let rows = data.recipes.filter(active).filter(r => (!field || r["生産分野"] === field || r.掲載分野?.includes(field)) &&
       validRange && r["レシピLv"] >= min && r["レシピLv"] <= max && (!kind || r["生産種別"] === kind) &&
+      (!$("craftHideAtOrBelow").checked || r["レシピLv"] > (Number(settings.levels[r["生産分野"]]) || 0)) &&
       ((!itemType && !effect && !effectQuery.trim()) || outputItems(r["レシピID"]).some(item => (!itemType || itemFilters.kind(item) === itemType) && itemFilters.matches(item,effect,effectQuery))) &&
       (!$("craftOnlyPossible").checked || model.canCraft(r,settings)) &&
       (!$("craftOnlyFavorite").checked || settings.favorites.includes(r["レシピID"])) &&
@@ -117,7 +118,7 @@
   function navigateDrop(id) { locations.navigate("item",id); }
   // Store the original list before following a second recipe from a material.
   const craftReturn=$("craftReturn");
-  const controls=["craftSearch","craftField","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftSort","craftEffect","craftEffectSearch","craftOnlyPossible","craftOnlyFavorite"];
+  const controls=["craftSearch","craftField","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftSort","craftEffect","craftEffectSearch","craftOnlyPossible","craftOnlyFavorite","craftHideAtOrBelow"];
   let lastList=null;
   const remember=()=>({
     y:scrollY,limit:visibleRecipes,
@@ -140,7 +141,7 @@
     const r = data.recipes.find(x => x["レシピID"]===id); if (!r) return;
     craftReturn.hidden=!lastList; window.IrunaModal.close(); $("craftSearch").value=r["レシピ名"]; $("craftField").value="";
     ["craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftEffect","craftEffectSearch"].forEach(id=>{$(id).value="";});
-    $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=false; renderCraft(); show("craft");
+    $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=$("craftHideAtOrBelow").checked=false; renderCraft(); show("craft");
   }
   document.addEventListener("click", event => {
     const b = event.target.closest("[data-favorite],[data-move],[data-item],[data-drop-item],[data-recipe]");
@@ -172,11 +173,11 @@
     if(event.target.value==="" || !Number.isInteger(n) || n<0 || n>999) {event.target.value=settings.levels[field];message("生産Lvは0～999の整数で入力してください。");return;}
     if(!save({...settings,levels:{...settings.levels,[field]:n}}))event.target.value=settings.levels[field];
   });
-  ["craftSearch","craftField","craftOnlyPossible","craftOnlyFavorite","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftSort","craftEffect","craftEffectSearch"].forEach(id => $(id).addEventListener("input",renderCraft));
+  ["craftSearch","craftField","craftOnlyPossible","craftOnlyFavorite","craftHideAtOrBelow","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftSort","craftEffect","craftEffectSearch"].forEach(id => $(id).addEventListener("input",renderCraft));
   document.addEventListener("iruna-item-effects-ready",()=>renderCraft(false));
   $("craftClearFilters").addEventListener("click",()=>{
     ["craftSearch","craftField","craftItemType","craftKind","craftMinLevel","craftMaxLevel","craftEffect","craftEffectSearch"].forEach(id=>{$(id).value="";});
-    $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=false;$("craftSort").value="levelAsc";renderCraft();
+    $("craftOnlyPossible").checked=$("craftOnlyFavorite").checked=$("craftHideAtOrBelow").checked=false;$("craftSort").value="levelAsc";renderCraft();
   });
   $("dropSearch").addEventListener("input",()=>locations.search());
   const forgeRows=[...(window.IRUNA_FORGE||[]),...(window.IRUNA_ADDITIONS_109?.forge||[]), ...(window.IRUNA_ADDITIONS_110?.forge||[])];
