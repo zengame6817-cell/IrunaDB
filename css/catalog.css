@@ -58,3 +58,15 @@
 .monster-material-row li{margin:5px 0;overflow-wrap:anywhere}
 .monster-material-row small{color:var(--muted,#667488)}
 .monster-material-row details summary{cursor:pointer;margin-top:6px;font-weight:600}
+
+/* NPC synthesis shop directory */
+.synthesis-card{display:block}
+.synthesis-card-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;color:var(--muted)}
+.synthesis-card-head span{background:var(--surface-secondary,#edf3f9);padding:4px 9px;border-radius:8px;font-size:.8rem;font-weight:700}
+.synthesis-card h3{margin:6px 0 10px;font-size:1.1rem;overflow-wrap:anywhere}
+.synthesis-card h3 small{font-size:.8rem;font-weight:400;color:var(--muted)}
+.synthesis-card h4{margin:12px 0 6px;font-size:.95rem}
+.synthesis-card ul{margin:6px 0;padding-left:22px}
+.synthesis-card li{margin:7px 0}
+#view-synthesis #synthBatches{max-width:104px}
+@media(max-width:540px){.synthesis-card-head{align-items:flex-start}.synthesis-card h3{font-size:1rem}}
