@@ -2128,6 +2128,534 @@ window.IRUNA_SYNTHESIS_SHOPS = {
         }
       ],
       "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0094",
+      "place": "ウィーボの街",
+      "npc": "合成屋 ヒルム",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 4,
+      "cost": 620,
+      "materials": [
+        {
+          "name": "大きな卵",
+          "count": 1
+        },
+        {
+          "name": "花の蜜",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0095",
+      "place": "ウィーボの街",
+      "npc": "合成屋 ヒルム",
+      "category": "薬の合成",
+      "result": "リマジク(大)",
+      "qty": 2,
+      "cost": 300,
+      "materials": [
+        {
+          "name": "白いシャリシャリ",
+          "count": 3
+        },
+        {
+          "name": "鹿角",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0096",
+      "place": "ウィーボの街",
+      "npc": "合成屋 ヒルム",
+      "category": "薬の合成",
+      "result": "リジェール(小)",
+      "qty": 10,
+      "cost": 1000,
+      "materials": [
+        {
+          "name": "冷凍肉",
+          "count": 2
+        },
+        {
+          "name": "美味しい魚",
+          "count": 2
+        },
+        {
+          "name": "蛇の肉",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0097",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "薬の合成",
+      "result": "濃縮リバイタ(小)",
+      "qty": 1,
+      "cost": 1000,
+      "materials": [
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "バイナル(小)",
+          "count": 1
+        },
+        {
+          "name": "薬草",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0098",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "薬の合成",
+      "result": "おにぎり",
+      "qty": 3,
+      "cost": 500,
+      "materials": [
+        {
+          "name": "御米",
+          "count": 1
+        },
+        {
+          "name": "海苔",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0099",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "薬の合成",
+      "result": "だんご",
+      "qty": 3,
+      "cost": 500,
+      "materials": [
+        {
+          "name": "御米",
+          "count": 1
+        },
+        {
+          "name": "赤黒いプルプル",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0100",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "薬の合成",
+      "result": "めぐすり",
+      "qty": 3,
+      "cost": 2000,
+      "materials": [
+        {
+          "name": "河童の皿",
+          "count": 1
+        },
+        {
+          "name": "光の結晶",
+          "count": 1
+        },
+        {
+          "name": "毒々しい爪",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0101",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0102",
+      "place": "ミナウラの街",
+      "npc": "万屋 リュウベエ",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0103",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 20,
+      "cost": 3500,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 2
+        },
+        {
+          "name": "冷凍木の実",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0104",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "薬の合成",
+      "result": "リマジク(大)",
+      "qty": 10,
+      "cost": 5700,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 2
+        },
+        {
+          "name": "スノウパウダー",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0105",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "薬の合成",
+      "result": "魔法の壷(冷水)",
+      "qty": 1,
+      "cost": 100,
+      "materials": [
+        {
+          "name": "魔法の壷",
+          "count": 1
+        },
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "白いシャリシャリ",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0106",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "薬の合成",
+      "result": "魔法の壷(清水)",
+      "qty": 1,
+      "cost": 300,
+      "materials": [
+        {
+          "name": "魔法の壷",
+          "count": 1
+        },
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "スノウパウダー",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0107",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "薬の合成",
+      "result": "濃縮リバイタ(小)",
+      "qty": 1,
+      "cost": 1000,
+      "materials": [
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "バイナル(小)",
+          "count": 1
+        },
+        {
+          "name": "薬草",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0108",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0109",
+      "place": "スパーガス港",
+      "npc": "便利屋 フォネル",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0110",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 30,
+      "cost": 5400,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 3
+        },
+        {
+          "name": "緑色の粉末",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0111",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "薬の合成",
+      "result": "リマジク(大)",
+      "qty": 20,
+      "cost": 12500,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 3
+        },
+        {
+          "name": "異界の薬草",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0112",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "薬の合成",
+      "result": "ワクチン(毒)",
+      "qty": 5,
+      "cost": 800,
+      "materials": [
+        {
+          "name": "植物の根",
+          "count": 1
+        },
+        {
+          "name": "毒消し",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0113",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "薬の合成",
+      "result": "ワクチン(麻痺)",
+      "qty": 5,
+      "cost": 11000,
+      "materials": [
+        {
+          "name": "植物の根",
+          "count": 1
+        },
+        {
+          "name": "薬草",
+          "count": 1
+        },
+        {
+          "name": "麻痺消し",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0114",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "薬の合成",
+      "result": "ワクチン(暗闇)",
+      "qty": 5,
+      "cost": 11000,
+      "materials": [
+        {
+          "name": "植物の根",
+          "count": 1
+        },
+        {
+          "name": "薬草",
+          "count": 1
+        },
+        {
+          "name": "めぐすり",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0115",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0116",
+      "place": "ピラネザの街",
+      "npc": "万屋 ムルエド",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
     }
   ],
   "items": [
