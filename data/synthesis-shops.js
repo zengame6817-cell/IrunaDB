@@ -1368,6 +1368,766 @@ window.IRUNA_SYNTHESIS_SHOPS = {
         }
       ],
       "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0060",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リバイタ(小)",
+      "qty": 8,
+      "cost": 50,
+      "materials": [
+        {
+          "name": "コロンの大葉",
+          "count": 6
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0061",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リバイタ(中)",
+      "qty": 3,
+      "cost": 120,
+      "materials": [
+        {
+          "name": "コロンの大葉",
+          "count": 3
+        },
+        {
+          "name": "甘い木の実",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0062",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 1,
+      "cost": 300,
+      "materials": [
+        {
+          "name": "甘い木の実",
+          "count": 1
+        },
+        {
+          "name": "花の蜜",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0063",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リマジク(小)",
+      "qty": 10,
+      "cost": 40,
+      "materials": [
+        {
+          "name": "キュール花",
+          "count": 10
+        },
+        {
+          "name": "獣の爪",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0064",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リマジク(中)",
+      "qty": 3,
+      "cost": 90,
+      "materials": [
+        {
+          "name": "キノコの笠",
+          "count": 1
+        },
+        {
+          "name": "巨大な花",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0065",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "薬の合成",
+      "result": "リジェール(微)",
+      "qty": 10,
+      "cost": 100,
+      "materials": [
+        {
+          "name": "甘い木の実",
+          "count": 5
+        },
+        {
+          "name": "星狩りの花",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0066",
+      "place": "ロココの街",
+      "npc": "合成屋 マーヤ",
+      "category": "雫の合成",
+      "result": "◆エイド",
+      "qty": 1,
+      "cost": 10000,
+      "materials": [
+        {
+          "name": "◇INT+1",
+          "count": 1
+        },
+        {
+          "name": "生きてる彫刻",
+          "count": 5
+        },
+        {
+          "name": "甘い木の実",
+          "count": 30
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0067",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "薬の合成",
+      "result": "リバイタ(中)",
+      "qty": 6,
+      "cost": 350,
+      "materials": [
+        {
+          "name": "コロンの苞葉",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0068",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 3,
+      "cost": 500,
+      "materials": [
+        {
+          "name": "渋い木の実",
+          "count": 1
+        },
+        {
+          "name": "花の蜜",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0069",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "薬の合成",
+      "result": "リマジク(小)",
+      "qty": 10,
+      "cost": 80,
+      "materials": [
+        {
+          "name": "キジムー菜",
+          "count": 3
+        },
+        {
+          "name": "コロンの苞葉",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0070",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "薬の合成",
+      "result": "リマジク(中)",
+      "qty": 5,
+      "cost": 140,
+      "materials": [
+        {
+          "name": "キジムーの根",
+          "count": 5
+        },
+        {
+          "name": "白蛙の皮",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0071",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "薬の合成",
+      "result": "麻痺消し",
+      "qty": 2,
+      "cost": 300,
+      "materials": [
+        {
+          "name": "植物の種",
+          "count": 10
+        },
+        {
+          "name": "氷の欠片",
+          "count": 1
+        },
+        {
+          "name": "キジムーの花",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0072",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0073",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0074",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "雫の合成",
+      "result": "◆マナウェーブ",
+      "qty": 1,
+      "cost": 50000,
+      "materials": [
+        {
+          "name": "雫の欠片",
+          "count": 5
+        },
+        {
+          "name": "ラピスラズリ",
+          "count": 5
+        },
+        {
+          "name": "トパーズ",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0075",
+      "place": "首都ソフィア",
+      "npc": "便利屋 エルア",
+      "category": "雫の合成",
+      "result": "◇プロボーグ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "◆プロボーグ",
+          "count": 10
+        },
+        {
+          "name": "小さな火種",
+          "count": 50
+        },
+        {
+          "name": "ファイヤの雫",
+          "count": 12
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0076",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 7,
+      "cost": 970,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 1
+        },
+        {
+          "name": "小さな角",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0077",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "薬の合成",
+      "result": "リマジク(大)",
+      "qty": 4,
+      "cost": 2050,
+      "materials": [
+        {
+          "name": "小さな角",
+          "count": 1
+        },
+        {
+          "name": "新鮮な魚",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0078",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "薬の合成",
+      "result": "プラスバイタ(中)",
+      "qty": 3,
+      "cost": 1200,
+      "materials": [
+        {
+          "name": "大きな肉",
+          "count": 1
+        },
+        {
+          "name": "サボテンの切身",
+          "count": 1
+        },
+        {
+          "name": "ネズミの尻尾",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0079",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0080",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0081",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "雫の合成",
+      "result": "◆ブラッドヒット",
+      "qty": 1,
+      "cost": 300000,
+      "materials": [
+        {
+          "name": "ダークの雫",
+          "count": 30
+        },
+        {
+          "name": "尖った牙",
+          "count": 10
+        },
+        {
+          "name": "アゾット",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0082",
+      "place": "首都サテリカ",
+      "npc": "便利屋 リズロ",
+      "category": "雫の合成",
+      "result": "◆ソニックブーム",
+      "qty": 1,
+      "cost": 300000,
+      "materials": [
+        {
+          "name": "ウィンドの雫",
+          "count": 30
+        },
+        {
+          "name": "荒れ狂う暴風",
+          "count": 2
+        },
+        {
+          "name": "巨大な顎牙",
+          "count": 6
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0083",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "リバイタ(大)",
+      "qty": 10,
+      "cost": 1500,
+      "materials": [
+        {
+          "name": "花の蜜",
+          "count": 1
+        },
+        {
+          "name": "美味しいキノコ",
+          "count": 2
+        },
+        {
+          "name": "辛い蜜",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0084",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "リマジク(大)",
+      "qty": 5,
+      "cost": 2300,
+      "materials": [
+        {
+          "name": "美味しい木の実",
+          "count": 1
+        },
+        {
+          "name": "折れた角",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0085",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "リジェール(大)",
+      "qty": 2,
+      "cost": 2000,
+      "materials": [
+        {
+          "name": "薬用キノコ",
+          "count": 1
+        },
+        {
+          "name": "美味しい木の実",
+          "count": 2
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0086",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "プラスバイタ(大)",
+      "qty": 3,
+      "cost": 2000,
+      "materials": [
+        {
+          "name": "薬用キノコ",
+          "count": 1
+        },
+        {
+          "name": "甘酸っぱい果実",
+          "count": 4
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0087",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "魔法の壷(冷水)",
+      "qty": 1,
+      "cost": 100,
+      "materials": [
+        {
+          "name": "魔法の壷",
+          "count": 1
+        },
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "白いシャリシャリ",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0088",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "薬の合成",
+      "result": "濃縮リバイタ(小)",
+      "qty": 1,
+      "cost": 1000,
+      "materials": [
+        {
+          "name": "リバイタ(大)",
+          "count": 1
+        },
+        {
+          "name": "バイナル(小)",
+          "count": 1
+        },
+        {
+          "name": "薬草",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0089",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "雫の合成",
+      "result": "雫の結晶",
+      "qty": 1,
+      "cost": 25000,
+      "materials": [
+        {
+          "name": "ファイヤの雫",
+          "count": 5
+        },
+        {
+          "name": "ウォータの雫",
+          "count": 5
+        },
+        {
+          "name": "ウィンドの雫",
+          "count": 5
+        },
+        {
+          "name": "ランドの雫",
+          "count": 5
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0090",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "雫の合成",
+      "result": "◇空のクリスタ",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "雫の結晶",
+          "count": 3
+        },
+        {
+          "name": "ライトの雫",
+          "count": 3
+        },
+        {
+          "name": "ダークの雫",
+          "count": 3
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0091",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "雫の合成",
+      "result": "◆スペルブースト",
+      "qty": 1,
+      "cost": 500000,
+      "materials": [
+        {
+          "name": "空竜の角",
+          "count": 20
+        },
+        {
+          "name": "真赤な眼",
+          "count": 3
+        },
+        {
+          "name": "◇空のクリスタ",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0092",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "雫の合成",
+      "result": "◆アサルト",
+      "qty": 1,
+      "cost": 500000,
+      "materials": [
+        {
+          "name": "折れた棍棒",
+          "count": 20
+        },
+        {
+          "name": "毒々しい爪",
+          "count": 20
+        },
+        {
+          "name": "ランドの雫",
+          "count": 20
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
+    },
+    {
+      "id": "SYN0093",
+      "place": "首都エルバン",
+      "npc": "便利屋 ルーレア",
+      "category": "雫の合成",
+      "result": "生命の雫",
+      "qty": 1,
+      "cost": 100000,
+      "materials": [
+        {
+          "name": "赤いトサカ",
+          "count": 1
+        },
+        {
+          "name": "悪魔の涙",
+          "count": 1
+        },
+        {
+          "name": "生命オイル",
+          "count": 1
+        }
+      ],
+      "status": "旧資料・現行仕様未確認"
     }
   ],
   "items": [
