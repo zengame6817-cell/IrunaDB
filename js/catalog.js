@@ -15,6 +15,10 @@
       const ids=new Set(data.items.map(row=>row['アイテムID']));
       data=model.validate({...data,items:[...data.items,...window.IRUNA_DEC26_FORGE_AUDIT.items.filter(row=>!ids.has(row['アイテムID']))]});
     }
+    if(window.IRUNA_SYNTHESIS_SHOPS?.items){
+      const known=new Set(data.items.map(row=>row['アイテムID']));
+      data=model.validate({...data,items:[...data.items,...window.IRUNA_SYNTHESIS_SHOPS.items.filter(row=>!known.has(row['アイテムID']))]});
+    }
     data=window.IrunaMonsterAttributes.apply(data);
     const saved = localStorage.getItem(model.key);
     if (saved !== null) { env.validateValue(model.key,saved); settings = JSON.parse(saved); }
