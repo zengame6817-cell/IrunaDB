@@ -44,7 +44,7 @@ window.IrunaLookup=(()=>{
  function update(){ counts();save('plan',plan) }
  function decorate(item){
    const id=C(item.アイテムID),el=document.createElement('div');el.className='lookup-actions';
-   el.innerHTML=btn('find',id,'逆引き・使い道')+(related(id)?btn('tree',id,'強化ツリー'):'')+add(id);
+   el.innerHTML=btn('find',id,'逆引き・使い道')+(related(id)?btn('tree',id,'強化ツリー'):'')+(window.IrunaSynthesisShop?.matchesForItem(item.名前).length?'<button type="button" data-synth-query="'+esc(item.名前)+'">合成屋での使い道</button>':'')+add(id);
    $('modalEffectArea').prepend(el);
  }
  function search(){
@@ -58,6 +58,15 @@ window.IrunaLookup=(()=>{
      const rec=recipes.get(r.レシピID);if(!rec)return '';
      return line(ref('recipe',r.レシピID,S.stage(rec.レシピ名))+' ×'+esc((mat?r.必要個数:r.完成個数)??'未確認')+' '+tag(mat?'素材':r.結果区分)+(rec.確認状態?.startsWith('要確認')?' 要確認':''));
    }).join('');
+   const synthesisRows=window.IrunaSynthesisShop?.matchesForItem(i.名前)||[];
+   const synthesisInfo=synthesisRows.length?box('合成屋での入手・素材用途',
+     sub('町・NPC・必要数は合成屋タブで確認できます。')+
+     synthesisRows.slice(0,12).map(r=>line(
+       '<button type="button" data-synth-query="'+esc(i.名前)+'" class="link">'+esc(r.result)+'</button>'+
+       ' ×'+esc(r.qty)+' '+tag(r.place+' / '+r.npc)+
+       (r.materials.some(m=>norm(m.name)===norm(i.名前))?' '+tag('合成素材'):' '+tag('合成品'))
+     )).join('')+(synthesisRows.length>12?sub('ほか'+(synthesisRows.length-12)+'件は合成屋タブで表示'):'')
+   ):'';
    const out=outputs.get(id)||[];
    const materialRows=materialUses?.get(id)||[];
    const materialSection=materialRows.length?box('生産・鍛冶屋の素材としての使い道',
@@ -69,7 +78,7 @@ window.IrunaLookup=(()=>{
    const missions=(window.IRUNA_MISSION_DATA?.items||[]).filter(r=>norm(r.name)===norm(name(id))).map(r=>line(btn('mission',r.ep,r.ep+' '+r.region,'link')+tag('×'+r.qty)+sub(r.usedIn))).join('');
    const obtained=[...new Set([i.入手先,...S.list(id)].filter(t=>t&&!/ ほか\d+件$/.test(t)))].map(t=>line(esc(t.replace(/https?:\/\/\S+/g,'')))).join('');
    return box(name(id),tag(info(id))+sub(i.説明文||i.特殊性能||'性能未登録')+flex(ref('item',id,'詳細')+ref('drop-item',id,'入手先を開く')+(related(id)?btn('tree',id,'強化ツリー','go'):'')+add(id)))+
-    materialSection+
+    materialSection+synthesisInfo+
     box('入手方法',obtained||sub('入手経路は照合中です。'))+
     (out.length?box('完成品・品質強化',recipeList(out,false)):'')+
     (linked?.has(id)?box('同名の関連登録',flex(link(linked.get(id))+tag(info(linked.get(id))))):'')+
