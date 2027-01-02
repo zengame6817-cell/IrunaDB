@@ -2,7 +2,7 @@
 (() => {
   const source = window.IRUNA_SYNTHESIS_SHOPS || {recipes:[]};
   const recipes = source.recipes || [];
-  const normalize = value => String(value ?? "").normalize("NFKC").replace(/\s+/g,"").toLowerCase();
+  const normalize = value => String(value ?? "").normalize("NFKC").replace(/[\s()（）]/g,"").toLowerCase().replace(/^濃リマ/,"濃縮リマジク");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const amount = number => Number(number).toLocaleString("ja-JP");
   const valid = row => typeof row.id==="string" && row.id && row.place && row.npc && row.result &&
