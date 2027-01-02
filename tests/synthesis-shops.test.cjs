@@ -6,10 +6,10 @@ const {recipes,items}=ctx.window.IRUNA_SYNTHESIS_SHOPS;
 const module={exports:{}};
 vm.runInNewContext(fs.readFileSync("js/synthesis-shop.js","utf8"),{window:ctx.window,module});
 const {search,matchesForItem,valid}=module.exports;
-test("59 verified legacy rows from 8 towns retain required data",()=>{
- assert.equal(recipes.length,59);
- assert.equal(new Set(recipes.map(x=>x.id)).size,59);
- assert.equal(new Set(recipes.map(x=>x.place)).size,8);
+test("116 archived synthesis rows from 16 towns retain required data",()=>{
+ assert.equal(recipes.length,116);
+ assert.equal(new Set(recipes.map(x=>x.id)).size,116);
+ assert.equal(new Set(recipes.map(x=>x.place)).size,16);
  assert.ok(recipes.every(valid));
  assert.ok(recipes.every(r=>r.status.includes("現行仕様未確認")));
 });
@@ -37,8 +37,8 @@ test("reversed item search covers outputs and all ingredient locations",()=>{
  assert.equal(search("濃縮リマジク(大)","ミオレイタ城").length,1);
 });
 test("synthesis-only item IDs are distinct and do not claim numerical build effects",()=>{
- assert.equal(items.length,9);
- assert.equal(new Set(items.map(x=>x.アイテムID)).size,9);
+ assert.equal(items.length,23);
+ assert.equal(new Set(items.map(x=>x.アイテムID)).size,23);
  assert.ok(items.every(x=>x.計算対象===false));
  assert.ok(!JSON.stringify(ctx.window.IRUNA_SYNTHESIS_SHOPS).includes("https://"));
 });
