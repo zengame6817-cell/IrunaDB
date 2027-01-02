@@ -313,6 +313,7 @@ body.light-mode .calculation-card {
       <button class="main-tab" data-view="relic" type="button"><span>RG</span>レリック<em id="rgNavNew" class="rg-nav-new">NEW</em></button>
       <button class="main-tab" data-view="craft" type="button"><span>製</span>生産</button>
       <button class="main-tab" data-view="forge" type="button"><span>鍛</span>鍛冶屋</button>
+      <button class="main-tab" data-view="synthesis" type="button"><span>合</span>合成屋</button>
       <button class="main-tab" data-view="maps" type="button"><span>地</span>マップ</button>
       <button class="main-tab" data-view="monsters" type="button"><span>魔</span>モンスター</button>
       <button class="main-tab" data-view="drops" type="button"><span>入</span>ドロップ情報</button>
@@ -1044,6 +1045,21 @@ body.light-mode .calculation-card {
         <button id="forgeMore" type="button" class="button button-secondary" hidden>さらに30件表示</button>
         <p class="catalog-note">旧資料のレシピは現在のスマホ版で使用できるか未確認です。費用・素材が確認できない場合は「未確認」と表示します。</p>
       </section>
+      <section id="view-synthesis" class="app-view">
+        <h2>合成屋・雑貨屋の合成</h2>
+        <p>各町の合成屋で作れるアイテムと必要素材・個数・スピナを検索できます。生産レベルとは別のNPC合成です。</p>
+        <div class="catalog-toolbar">
+          <input type="search" id="synthSearch" aria-label="合成品・素材を検索" placeholder="例：濃縮リマジク(大)、薬草、リオクトブ">
+          <label>町 <select id="synthTown"><option value="">すべての町</option></select></label>
+          <label>区分 <select id="synthCategory"><option value="">すべて</option></select></label>
+          <label>合成回数 <input type="number" id="synthBatches" min="1" max="9999" step="1" value="1" aria-label="合成回数"></label>
+          <button type="button" id="synthClear" class="button button-secondary">絞り込みを解除</button>
+        </div>
+        <p id="synthCount" aria-live="polite"></p>
+        <div id="synthList" class="catalog-list"></div>
+        <button id="synthMore" class="button button-secondary" type="button" hidden>さらに40件表示</button>
+        <p class="catalog-note">初期登録は2014年頃の旧攻略資料59件・8地域です。現在のゲーム内での取り扱い・費用変更は未確認。合成素材名を押すと、登録済みアイテムの入手先を確認できます。</p>
+      </section>
       <section id="view-craft" class="app-view">
         
         <h2>生産</h2><div class="lookup-actions"><button type="button" data-lookup="find">アイテム逆引き</button><button type="button" data-lookup="hunt">周回リスト <b data-hunt-count>0</b></button></div><button type="button" class="button button-secondary" id="craftReturn" hidden>← 前の生産一覧に戻る</button>
@@ -1197,7 +1213,7 @@ body.light-mode .calculation-card {
     </section>
   </div>
 
-  <script src="./js/config-v3.0.135.js?v=3.0.135"></script>
+  <script src="./js/config-v3.0.136.js?v=3.0.136"></script>
   <script src="./js/tasks-model.js?v=3.0.78"></script>
   <script src="./js/environment.js?v=3.0.97"></script>
   <script src="./js/item-memo.js?v=3.0.119"></script>
@@ -1238,6 +1254,7 @@ body.light-mode .calculation-card {
   <script src="./data/catalog-additions-109.js?v=3.0.110"></script>
   <script src="./data/catalog-additions-110.js?v=3.0.110"></script>
   <script src="./data/forge-2026-12-23.js?v=3.0.134"></script>
+  <script src="./data/synthesis-shops.js?v=3.0.136"></script>
   <script src="./js/wiki-data.js?v=3.0.134"></script>
   <script src="./js/location-elements.js?v=3.0.80"></script>
   <script src="./js/monster-attributes.js?v=3.0.80"></script>
@@ -1253,7 +1270,8 @@ body.light-mode .calculation-card {
   <script src="./js/lookup.js?v=3.0.132"></script>
   <script src="./data/map-guide.js?v=3.0.127"></script>
   <script src="./js/map-quest.js?v=3.0.127"></script>
-  <script src="./js/catalog.js?v=3.0.134"></script>
+  <script src="./js/synthesis-shop.js?v=3.0.136"></script>
+  <script src="./js/catalog.js?v=3.0.136"></script>
   <script src="./js/navigation.js?v=3.0.72"></script>
   <script src="./js/environment-ui.js?v=3.0.72"></script>
   <script src="./js/calendar-model.js?v=3.0.117"></script>
