@@ -22,6 +22,7 @@
     if (!data) { $("craftList").textContent = $("dropList").textContent = `データを読み込めませんでした：${e.message}`; return; }
     message(`保存設定を読み込めませんでした。元データは保持しています：${e.message}`);
   }
+  const synthesisShop=window.IrunaSynthesisShop?.create(data);
   const sources=window.IrunaItemSources;
   data.items=data.items.map(sources.display);
   data.itemAliases=[...(data.itemAliases||[])];
